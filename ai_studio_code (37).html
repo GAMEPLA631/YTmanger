@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="sk" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YTManager — Sociálna sieť pre YouTuberov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #0b0d13;
+      --bg-surface: #141824;
+      --bg-surface-2: #1c2233;
+      --bg-hover: #242b40;
+      --border: rgba(255, 255, 255, 0.08);
+      --text-main: #f3f5f9;
+      --text-muted: #94a3b8;
+      --accent: #ff2e4c;
+      --accent-hover: #e01e3a;
+      --accent-soft: rgba(255, 46, 76, 0.14);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.15);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f0f2f7;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.09);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 99px; }
+
+    /* Top Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 64px;
+      background: rgba(20, 24, 36, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 16px;
+    }
+    [data-theme="light"] .navbar { background: rgba(255, 255, 255, 0.88); }
+
+    .nav-left { display: flex; align-items: center; gap: 14px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.5px;
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff2e4c, #ff6b35);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(255, 46, 76, 0.4);
+    }
+    .search-box {
+      position: relative;
+      width: 250px;
+    }
+    .search-box input {
+      width: 100%;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 9px 14px 9px 38px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-box svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .nav-center {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+    }
+    .nav-tab {
+      height: 100%;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s;
+    }
+    .nav-tab:hover { color: var(--text-main); background: var(--bg-hover); }
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .badge-count {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 99px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .cloud-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.offline { background: var(--accent); }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .icon-btn:hover { background: var(--bg-hover); transform: translateY(-1px); }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      font-size: 1rem;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-sm { width: 34px; height: 34px; font-size: 0.85rem; }
+    .avatar-lg { width: 64px; height: 64px; font-size: 1.5rem; }
+    .status-ring {
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid var(--bg-surface);
+      background: var(--text-muted);
+    }
+    .status-ring.online { background: var(--green); }
+
+    /* Layout */
+    .layout {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 680px) 300px;
+      justify-content: space-between;
+      gap: 22px;
+      padding: 20px;
+    }
+    .sidebar {
+      position: sticky;
+      top: 84px;
+      height: calc(100vh - 104px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .profile-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .profile-mini-top { display: flex; align-items: center; gap: 12px; }
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .stat-val { font-weight: 800; font-size: 1rem; }
+    .stat-lbl { font-size: 0.72rem; color: var(--text-muted); }
+
+    .menu-list { display: flex; flex-direction: column; gap: 4px; }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .menu-item:hover, .menu-item.active { background: var(--bg-surface-2); }
+    .menu-item.active { color: var(--accent); }
+
+    /* Main Feed */
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+
+    /* Stories */
+    .stories-bar {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .story-card {
+      width: 112px;
+      height: 175px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 10px;
+      transition: transform 0.2s;
+    }
+    .story-card:hover { transform: translateY(-3px); }
+    .story-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, #ff2e4c 0%, #6366f1 100%);
+      opacity: 0.85;
+    }
+    .story-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.82), transparent 55%);
+    }
+    .story-content { position: relative; z-index: 2; color: #fff; }
+    .story-author { font-size: 0.78rem; font-weight: 700; line-height: 1.2; }
+    .story-tag { font-size: 0.68rem; opacity: 0.85; margin-bottom: 4px; }
+    .story-add {
+      background: var(--bg-surface);
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+    .story-add::after { display: none; }
+    .story-add-btn {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-size: 1.4rem; font-weight: 700;
+    }
+
+    /* Post Composer */
+    .composer-top { display: flex; gap: 12px; align-items: flex-start; }
+    .composer-input {
+      width: 100%;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 15px;
+      resize: none;
+      min-height: 76px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .composer-input:focus { border-color: var(--accent); }
+    .composer-extras {
+      display: grid;
+      grid-template-columns: 1fr 180px;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .input-sm {
+      width: 100%;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .input-sm:focus { border-color: var(--accent); }
+    .composer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .action-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .chip-btn:hover { background: var(--bg-hover); }
+
+    .btn {
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.18s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary { background: var(--bg-surface-2); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--bg-hover); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 8px; }
+
+    /* Feed Post */
+    .post-card { display: flex; flex-direction: column; gap: 12px; }
+    .post-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .post-user { display: flex; align-items: center; gap: 11px; }
+    .post-author { font-weight: 700; font-size: 0.96rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .yt-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .niche-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .post-meta { font-size: 0.78rem; color: var(--text-muted); }
+    .post-text { font-size: 0.95rem; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+
+    .post-media {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+    .post-media img {
+      width: 100%;
+      max-height: 440px;
+      object-fit: cover;
+      display: block;
+    }
+    .yt-embed {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+    }
+    .yt-embed iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .post-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .post-act-btn {
+      padding: 8px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      position: relative;
+      transition: background 0.15s, color 0.15s;
+    }
+    .post-act-btn:hover { background: var(--bg-surface-2); color: var(--text-main); }
+    .post-act-btn.reacted { color: var(--accent); font-weight: 700; }
+
+    .reaction-wrapper { position: relative; }
+    .reaction-tray {
+      display: none;
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 5px 8px;
+      gap: 6px;
+      box-shadow: var(--shadow);
+      z-index: 20;
+    }
+    .reaction-wrapper:hover .reaction-tray { display: flex; }
+    .react-emoji {
+      font-size: 1.25rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .react-emoji:hover { transform: scale(1.3); }
+
+    /* Comments */
+    .comments-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .comment-item { display: flex; gap: 9px; align-items: flex-start; }
+    .comment-bubble {
+      background: var(--bg-surface-2);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      max-width: 100%;
+    }
+    .comment-form { display: flex; gap: 8px; margin-top: 4px; }
+
+    /* Right Sidebar - Friends & Calls */
+    .section-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .friend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 12px;
+      transition: background 0.15s;
+    }
+    .friend-row:hover { background: var(--bg-surface-2); }
+    .friend-info { display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; flex: 1; }
+    .friend-name { font-weight: 600; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .friend-sub { font-size: 0.74rem; color: var(--text-muted); }
+    .friend-btns { display: flex; gap: 4px; }
+    .mini-call-btn {
+      width: 30px; height: 30px; border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      display: grid; place-items: center; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .mini-call-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Creators Grid */
+    .creators-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .creator-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    /* Messenger Floating Drawer */
+    .chat-dock {
+      position: fixed;
+      bottom: 0;
+      right: 24px;
+      z-index: 200;
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+    .chat-box {
+      width: 335px;
+      height: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 16px 16px 0 0;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      padding: 11px 14px;
+      background: var(--bg-surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg-bubble {
+      max-width: 78%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 0.87rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .msg-me {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-them {
+      align-self: flex-start;
+      background: var(--bg-surface-2);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-time { font-size: 0.66rem; opacity: 0.72; margin-top: 3px; text-align: right; }
+    .chat-input-bar {
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Modals & Call Overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* WebRTC Call Overlay */
+    .call-overlay {
+      position: fixed;
+      inset: 0;
+      background: #07090f;
+      z-index: 600;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      color: #fff;
+    }
+    .call-overlay.active { display: flex; }
+    .call-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #1b2238, #0b0e17);
+      margin: 12px 0;
+    }
+    #remoteVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #localVideo {
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      width: 210px;
+      max-width: 34vw;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.25);
+      background: #111;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+    .call-avatar-fallback {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .call-controls {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      padding: 10px;
+    }
+    .call-ctrl-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .call-ctrl-btn:hover { background: rgba(255,255,255,0.24); transform: scale(1.06); }
+    .call-ctrl-btn.off { background: var(--amber); color: #000; }
+    .call-ctrl-btn.hangup { background: var(--accent); width: 64px; border-radius: 99px; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 76px;
+      right: 20px;
+      z-index: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      animation: slideIn 0.25s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive */
+    @media (max-width: 1150px) {
+      .layout { grid-template-columns: 240px minmax(0, 1fr); }
+      .right-sidebar { display: none; }
+    }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; padding: 12px; }
+      .left-sidebar { display: none; }
+      .search-box { display: none; }
+      .nav-tab span.tab-lbl { display: none; }
+      .nav-tab { padding: 0 14px; }
+      .composer-extras { grid-template-columns: 1fr; }
+      .chat-dock { right: 8px; left: 8px; justify-content: flex-end; }
+      .chat-box { width: 100%; max-width: 360px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="nav-left">
+      <div class="brand" onclick="switchView('feed')">
+        <div class="brand-icon">▶</div>
+        <span>YT<span style="color:var(--accent)">Manager</span></span>
+      </div>
+      <div class="search-box">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="globalSearch" type="text" placeholder="Hľadať tvorcov, príspevky..." oninput="renderAll()" />
+      </div>
+    </div>
+
+    <nav class="nav-center">
+      <button class="nav-tab active" data-view="feed" onclick="switchView('feed')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span class="tab-lbl">Nástenka</span>
+      </button>
+      <button class="nav-tab" data-view="videos" onclick="switchView('videos')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span class="tab-lbl">Videá & Shorts</span>
+      </button>
+      <button class="nav-tab" data-view="friends" onclick="switchView('friends')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="tab-lbl">Tvorcovia</span>
+        <span id="friendReqBadge" class="badge-count hidden">0</span>
+      </button>
+      <button class="nav-tab" data-view="studio" onclick="switchView('studio')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span class="tab-lbl">YT Štúdio</span>
+      </button>
+    </nav>
+
+    <div class="nav-right">
+      <div class="cloud-pill" title="Cloud Database: wss://broker.connectmq.com:8084/mqtt">
+        <span id="mqttDot" class="dot"></span>
+        <span id="mqttStatusText">Pripájam...</span>
+      </div>
+      <button class="icon-btn" onclick="toggleTheme()" title="Prepnúť režim (Tmavý/Svetlý)">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button class="icon-btn" onclick="openProfileModal()" title="Môj kanál & účet">
+        <div id="navAvatar" class="avatar avatar-sm">YT</div>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Facebook Layout -->
+  <div class="layout">
+    <!-- Left Sidebar -->
+    <aside class="sidebar left-sidebar">
+      <div class="card profile-mini" id="leftProfileCard"></div>
+      <div class="card">
+        <div class="menu-list">
+          <button class="menu-item active" onclick="switchView('feed')">🏠 Hlavná nástenka</button>
+          <button class="menu-item" onclick="switchView('videos')">🎬 Videá & Shorts</button>
+          <button class="menu-item" onclick="switchView('friends')">🤝 Priatelia & Tvorcovia</button>
+          <button class="menu-item" onclick="switchView('saved')">🔖 Uložené príspevky</button>
+          <button class="menu-item" onclick="switchView('studio')">📊 YT Štúdio & Náhľad</button>
+          <button class="menu-item" onclick="openAuthModal()">🔄 Prepnúť / Nový účet</button>
+        </div>
+      </div>
+      <div class="card" style="font-size:0.78rem; color:var(--text-muted); line-height:1.45;">
+        <strong style="color:var(--text-main);">☁️ Cloud Sync aktívny</strong><br>
+        Broker: <code style="color:var(--accent)">broker.connectmq.com:8084</code><br>
+        Všetky príspevky, chaty aj WebRTC hovory bežia cez šifrované WSS.
+      </div>
+    </aside>
+
+    <!-- Center Feed / Views -->
+    <main class="main-col">
+      <!-- FEED VIEW -->
+      <section id="view-feed" class="main-col">
+        <!-- Stories / Shorts -->
+        <div class="card" style="padding:14px;">
+          <div class="section-title" style="margin-bottom:10px;">
+            <span>⚡ Tvorcovia Príbehy (Stories)</span>
+            <span style="font-size:0.75rem; font-weight:500;">Live z cloudu</span>
+          </div>
+          <div id="storiesBar" class="stories-bar"></div>
+        </div>
+
+        <!-- Create Post -->
+        <div class="card">
+          <div class="composer-top">
+            <div id="composerAvatar" class="avatar">YT</div>
+            <textarea id="postText" class="composer-input" placeholder="Čo nové na tvojom YouTube kanáli? Zdieľaj video, hľadaj collab alebo ukáž výsledky..."></textarea>
+          </div>
+          <div class="composer-extras">
+            <input id="postYtUrl" class="input-sm" type="url" placeholder="🔗 YouTube odkaz (voliteľné, napr. https://youtu.be/...)" />
+            <select id="postTag" class="input-sm">
+              <option value="Nové video">🎬 Nové video</option>
+              <option value="Hľadám Collab">🤝 Hľadám Collab</option>
+              <option value="Thumbnail feedback">🎨 Thumbnail feedback</option>
+              <option value="Milestone">🏆 Milestone</option>
+              <option value="Zákulisie">📸 Zákulisie</option>
+            </select>
+          </div>
+          <div id="imagePreviewWrap" class="hidden" style="margin-top:10px; position:relative;">
+            <img id="composerImgPreview" style="width:100%; max-height:220px; object-fit:cover; border-radius:12px;" />
+            <button onclick="clearPostImage()" class="btn btn-sm btn-primary" style="position:absolute; top:8px; right:8px;">✕ Odstrániť</button>
+          </div>
+          <div class="composer-actions">
+            <div class="action-chips">
+              <label class="chip-btn">
+                🖼️ Pridať obrázok / Miniatúru
+                <input id="postImgInput" type="file" accept="image/*" hidden onchange="handlePostImage(event)" />
+              </label>
+            </div>
+            <button class="btn btn-primary" onclick="publishPost()">Publikovať na nástenku</button>
+          </div>
+        </div>
+
+        <!-- Posts Container -->
+        <div id="feedPosts" class="main-col"></div>
+      </section>
+
+      <!-- VIDEOS VIEW -->
+      <section id="view-videos" class="main-col hidden">
+        <div class="card">
+          <h2 style="font-size:1.2rem; margin-bottom:4px;">🎬 YouTube Videá & Shorts od komunity</h2>
+          <p style="font-size:0.86rem; color:var(--text-muted);">Prehrávaj najnovšie videá, ktoré zdieľali tvorcovia v YTManageri.</p>
+        </div>
+        <div id="videosFeed" class="main-col"></div>
+      </section>
+
+      <!-- FRIENDS & CREATORS VIEW -->
+      <section id="view-friends" class="main-col hidden">
+        <div id="pendingRequestsCard" class="card hidden">
+          <div class="section-title">📩 Žiadosti o priateľstvo</div>
+          <div id="pendingRequestsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h2 style="font-size:1.2rem;">🌐 Tvorcovia v sieti YTManager</h2>
+              <p style="font-size:0.84rem; color:var(--text-muted);">Pridaj si YouTuberov do priateľov a volaj si s nimi súkromne!</p>
+            </div>
+            <select id="nicheFilter" class="input-sm" style="width:170px;" onchange="renderCreators()">
+              <option value="all">Všetky kategórie</option>
+              <option value="Gaming">🎮 Gaming</option>
+              <option value="Tech">💻 Tech & IT</option>
+              <option value="Vlog">📹 Vlogy</option>
+              <option value="Hudba">🎵 Hudba</option>
+              <option value="Vzdelávanie">📚 Vzdelávanie</option>
+            </select>
+          </div>
+          <div id="creatorsGrid" class="creators-grid"></div>
+        </div>
+      </section>
+
+      <!-- SAVED POSTS VIEW -->
+      <section id="view-saved" class="main-col hidden">
+        <div class="card">
+          <h2 style="font-size:1.2rem;">🔖 Uložené príspevky</h2>
+        </div>
+        <div id="savedFeed" class="main-col"></div>
+      </section>
+
+      <!-- YT STUDIO VIEW -->
+      <section id="view-studio" class="main-col hidden">
+        <div class="card">
+          <h2 style="font-size:1.2rem; margin-bottom:6px;">📊 YTManager Štúdio & Plánovač miniatúr</h2>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:16px;">Otestuj si, ako bude tvoje video vyzerať v YouTube feede skôr, ako ho vydáš, alebo si pozri prehľad svojho účtu.</p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
+            <input id="simTitle" class="input-sm" placeholder="Názov pripravovaného videa..." oninput="updateThumbnailPreview()" />
+            <input id="simImgUrl" class="input-sm" placeholder="URL obrázka miniatúry (voliteľné)..." oninput="updateThumbnailPreview()" />
+          </div>
+          <div style="background:var(--bg-surface-2); border-radius:14px; padding:14px; max-width:380px;">
+            <div id="simThumbBox" style="width:100%; aspect-ratio:16/9; border-radius:10px; background:linear-gradient(135deg,#ff2e4c,#1e293b); display:grid; place-items:center; color:#fff; font-weight:700; overflow:hidden; margin-bottom:10px;">
+              Náhľad miniatúry 16:9
+            </div>
+            <div id="simTitleOut" style="font-weight:700; font-size:0.98rem;">Tvoj pútavý názov videa sa zobrazí tu...</div>
+            <div id="simChannelOut" style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Tvoj Kanál • 0 zhliadnutí • Práve teraz</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Sidebar (Friends, Online, Quick Call) -->
+    <aside class="sidebar right-sidebar">
+      <div class="card">
+        <div class="section-title">
+          <span>🟢 Priatelia & Súkromné hovory</span>
+          <span id="onlineFriendsCount" style="color:var(--green);">0 online</span>
+        </div>
+        <div id="friendsSidebarList" style="display:flex; flex-direction:column; gap:4px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>🔥 Aktívni tvorcovia v cloude</span></div>
+        <div id="activeCreatorsMini" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Messenger Floating Chat Dock -->
+  <div id="chatDock" class="chat-dock"></div>
+
+  <!-- Auth / Onboarding Modal -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="brand-icon">▶</div>
+        <div>
+          <h2 style="font-size:1.25rem;">Vitaj v YTManager</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted);">Prihlás sa alebo si vytvor kanál v cloude</p>
+        </div>
+      </div>
+      <input id="authName" class="input-sm" placeholder="Názov YouTube kanála (napr. PeterTech SK)" />
+      <input id="authHandle" class="input-sm" placeholder="Handle (napr. @petertech)" />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <select id="authNiche" class="input-sm">
+          <option value="Gaming">🎮 Gaming</option>
+          <option value="Tech">💻 Tech & IT</option>
+          <option value="Vlog">📹 Vlogy</option>
+          <option value="Hudba">🎵 Hudba</option>
+          <option value="Vzdelávanie">📚 Vzdelávanie</option>
+        </select>
+        <input id="authSubs" class="input-sm" type="number" min="0" placeholder="Počet odberateľov" value="1250" />
+      </div>
+      <textarea id="authBio" class="input-sm" rows="2" placeholder="Krátke bio o tvojom kanáli..."></textarea>
+      <div style="font-size:0.74rem; color:var(--text-muted); background:var(--bg-surface-2); padding:8px 10px; border-radius:8px;">
+        ℹ️ Údaje sa synchronizujú cez verejný testovací MQTT broker <code>wss://broker.connectmq.com:8084/mqtt</code>. Nepoužívaj citlivé heslá.
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button id="authCancelBtn" class="btn btn-secondary hidden" onclick="closeModal('authModal')">Zavrieť</button>
+        <button class="btn btn-primary" onclick="saveProfileAndLogin()">Vstúpiť do YTManager</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story Modal -->
+  <div id="storyModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>⚡ Pridať Príbeh (Story)</h3>
+      <input id="storyTitleInput" class="input-sm" placeholder="Krátky text príbehu (napr. Práve strihám nové video!)..." />
+      <select id="storyColorInput" class="input-sm">
+        <option value="linear-gradient(135deg,#ff2e4c,#ff7b00)">🔥 Červeno-oranžová</option>
+        <option value="linear-gradient(135deg,#6366f1,#ec4899)">💜 Fialovo-ružová</option>
+        <option value="linear-gradient(135deg,#0ea5e9,#10b981)">🌊 Modro-zelená</option>
+      </select>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="closeModal('storyModal')">Zrušiť</button>
+        <button class="btn btn-primary" onclick="publishStory()">Zverejniť Story</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incoming Call Modal -->
+  <div id="incomingCallModal" class="modal-backdrop">
+    <div class="modal-card" style="text-align:center; align-items:center;">
+      <div id="callerAvatar" class="avatar avatar-lg">?</div>
+      <div>
+        <div style="font-size:0.8rem; color:var(--green); font-weight:700; text-transform:uppercase;">Prichádzajúci súkromný hovor</div>
+        <h2 id="callerName" style="margin-top:4px;">Tvorca</h2>
+        <p id="callerTypeText" style="font-size:0.86rem; color:var(--text-muted);">Videohovor cez YTManager</p>
+      </div>
+      <div style="display:flex; gap:12px; width:100%; justify-content:center; margin-top:8px;">
+        <button class="btn btn-primary" onclick="rejectIncomingCall()">✕ Odmietnuť</button>
+        <button class="btn btn-green" onclick="acceptIncomingCall(true)">📹 Prijať Video</button>
+        <button class="btn btn-blue" onclick="acceptIncomingCall(false)">📞 Len Hlas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active WebRTC Call Overlay -->
+  <div id="callOverlay" class="call-overlay">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div id="activeCallPeer" style="font-weight:800; font-size:1.1rem;">Hovor...</div>
+        <div id="activeCallStatus" style="font-size:0.84rem; color:#94a3b8;">Pripájam WebRTC...</div>
+      </div>
+      <div id="callTimer" style="font-variant-numeric:tabular-nums; font-weight:700; background:rgba(255,255,255,0.1); padding:6px 14px; border-radius:99px;">00:00</div>
+    </div>
+
+    <div class="call-stage">
+      <div id="callFallbackAvatar" class="call-avatar-fallback">
+        <div id="callRemoteAvatar" class="avatar avatar-lg" style="width:96px; height:96px; font-size:2.2rem;">YT</div>
+        <div id="callFallbackName" style="font-weight:700; font-size:1.2rem;">Čakám na obraz priateľa...</div>
+      </div>
+      <video id="remoteVideo" autoplay playsinline></video>
+      <video id="localVideo" autoplay playsinline muted></video>
+    </div>
+
+    <div class="call-controls">
+      <button id="btnMuteMic" class="call-ctrl-btn" onclick="toggleMic()" title="Mikrofón">🎙️</button>
+      <button id="btnToggleCam" class="call-ctrl-btn" onclick="toggleCam()" title="Kamera">📹</button>
+      <button id="btnScreenShare" class="call-ctrl-btn" onclick="toggleScreenShare()" title="Zdieľať obrazovku">🖥️</button>
+      <button class="call-ctrl-btn hangup" onclick="endActiveCall(true)" title="Ukončiť hovor">📞</button>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURÁCIA CLOUD DATABÁZY (MQTT over WSS)
+    // =========================================================================
+    const BROKER_URL = 'wss://broker.connectmq.com:8084/mqtt';
+    const TOPIC_PREFIX = 'ytmanager/v1';
+
+    // =========================================================================
+    // APLIKAČNÝ STAV
+    // =========================================================================
+    let mqttClient = null;
+    let mqttConnected = false;
+    let currentView = 'feed';
+    let composerImageData = null;
+
+    let currentUser = JSON.parse(localStorage.getItem('ytm_current_user') || 'null');
+    const state = {
+      users: JSON.parse(localStorage.getItem('ytm_users') || '{}'),
+      presence: {},
+      posts: JSON.parse(localStorage.getItem('ytm_posts') || '{}'),
+      comments: JSON.parse(localStorage.getItem('ytm_comments') || '{}'),
+      reactions: JSON.parse(localStorage.getItem('ytm_reactions') || '{}'),
+      stories: JSON.parse(localStorage.getItem('ytm_stories') || '{}'),
+      friends: JSON.parse(localStorage.getItem('ytm_friends') || '{}'),
+      messages: JSON.parse(localStorage.getItem('ytm_messages') || '{}'),
+      savedPosts: JSON.parse(localStorage.getItem('ytm_saved') || '[]'),
+      openChats: []
+    };
+
+    // WebRTC stav
+    let rtc = {
+      pc: null,
+      localStream: null,
+      screenStream: null,
+      peerId: null,
+      callId: null,
+      isVideo: true,
+      micMuted: false,
+      camOff: false,
+      timerInterval: null,
+      seconds: 0,
+      pendingOffer: null,
+      pendingCandidates: {},
+      ringtoneInterval: null
+    };
+
+    const RTC_CONFIG = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    };
+
+    // =========================================================================
+    // POMOCNÉ FUNKCIE
+    // =========================================================================
+    const esc = (str = '') => String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+    function formatTime(ts) {
+      const diff = Math.floor((Date.now() - ts) / 1000);
+      if (diff < 60) return 'Práve teraz';
+      if (diff < 3600) return `pred ${Math.floor(diff / 60)} min`;
+      if (diff < 86400) return `pred ${Math.floor(diff / 3600)} h`;
+      return new Date(ts).toLocaleDateString('sk-SK');
+    }
+
+    function formatSubs(n = 0) {
+      n = Number(n) || 0;
+      if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+      if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+      return String(n);
+    }
+
+    function getInitials(name = 'YT') {
+      return name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'YT';
+    }
+
+    function extractYouTubeId(url = '') {
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem('ytm_users', JSON.stringify(state.users));
+        localStorage.setItem('ytm_posts', JSON.stringify(state.posts));
+        localStorage.setItem('ytm_comments', JSON.stringify(state.comments));
+        localStorage.setItem('ytm_reactions', JSON.stringify(state.reactions));
+        localStorage.setItem('ytm_stories', JSON.stringify(state.stories));
+        localStorage.setItem('ytm_friends', JSON.stringify(state.friends));
+        localStorage.setItem('ytm_messages', JSON.stringify(state.messages));
+        localStorage.setItem('ytm_saved', JSON.stringify(state.savedPosts));
+      } catch (e) { /* ignore quota errors */ }
+    }
+
+    // =========================================================================
+    // INICIALIZÁCIA A MQTT CLOUD ENGINE
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('ytm_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+
+      if (!currentUser) {
+        openAuthModal(true);
+      } else {
+        state.users[currentUser.id] = currentUser;
+        renderAll();
+      }
+      connectMQTT();
+    });
+
+    function connectMQTT() {
+      if (mqttClient) {
+        try { mqttClient.end(true); } catch (e) {}
+      }
+      setCloudStatus('connecting');
+
+      const clientId = 'ytm_' + (currentUser ? currentUser.id : 'guest') + '_' + Math.random().toString(16).slice(2, 7);
+      const opts = {
+        clientId,
+        clean: true,
+        connectTimeout: 8000,
+        reconnectPeriod: 3000,
+        keepalive: 25
+      };
+
+      if (currentUser) {
+        opts.will = {
+          topic: `${TOPIC_PREFIX}/presence/${currentUser.id}`,
+          payload: JSON.stringify({ userId: currentUser.id, online: false, lastSeen: Date.now() }),
+          qos: 1,
+          retain: true
+        };
+      }
+
+      mqttClient = mqtt.connect(BROKER_URL, opts);
+
+      mqttClient.on('connect', () => {
+        mqttConnected = true;
+        setCloudStatus('online');
+        subscribeCoreTopics();
+
+        if (currentUser) {
+          publishCloud(`${TOPIC_PREFIX}/users/${currentUser.id}`, currentUser, true);
+          publishCloud(`${TOPIC_PREFIX}/presence/${currentUser.id}`, {
+            userId: currentUser.id,
+            online: true,
+            lastSeen: Date.now()
+          }, true);
+        }
+      });
+
+      mqttClient.on('reconnect', () => setCloudStatus('connecting'));
+      mqttClient.on('offline', () => { mqttConnected = false; setCloudStatus('offline'); });
+      mqttClient.on('error', () => setCloudStatus('offline'));
+
+      mqttClient.on('message', (topic, payloadBuf) => {
+        const raw = payloadBuf.toString();
+        handleIncomingMqttMessage(topic, raw);
+      });
+    }
+
+    function setCloudStatus(status) {
+      const dot = document.getElementById('mqttDot');
+      const txt = document.getElementById('mqttStatusText');
+      dot.className = 'dot ' + (status === 'online' ? 'online' : status === 'offline' ? 'offline' : '');
+      txt.textContent = status === 'online' ? 'Cloud Online' : status === 'offline' ? 'Offline' : 'Pripájam...';
+    }
+
+    function subscribeCoreTopics() {
+      const topics = [
+        `${TOPIC_PREFIX}/users/+`,
+        `${TOPIC_PREFIX}/presence/+`,
+        `${TOPIC_PREFIX}/posts/+`,
+        `${TOPIC_PREFIX}/comments/+/+`,
+        `${TOPIC_PREFIX}/reactions/+/+`,
+        `${TOPIC_PREFIX}/stories/+`
+      ];
+      if (currentUser) {
+        topics.push(`${TOPIC_PREFIX}/friends/${currentUser.id}/+`);
+        topics.push(`${TOPIC_PREFIX}/inbox/${currentUser.id}/+`);
+        topics.push(`${TOPIC_PREFIX}/rtc/${currentUser.id}/+`);
+      }
+      mqttClient.subscribe(topics, { qos: 1 });
+    }
+
+    function subscribeDmPairs() {
+      if (!mqttClient || !mqttConnected || !currentUser) return;
+      Object.values(state.friends).forEach(fr => {
+        if (fr.status === 'accepted') {
+          const pairId = [currentUser.id, fr.peerId].sort().join('__');
+          mqttClient.subscribe(`${TOPIC_PREFIX}/dm/${pairId}/+`, { qos: 1 });
+        }
+      });
+    }
+
+    function publishCloud(topic, data, retain = false) {
+      if (!mqttClient || !mqttConnected) return;
+      const payload = data === null ? '' : JSON.stringify(data);
+      mqttClient.publish(topic, payload, { qos: 1, retain });
+    }
+
+    function handleIncomingMqttMessage(topic, raw) {
+      const rel = topic.slice(TOPIC_PREFIX.length + 1);
+      const parts = rel.split('/');
+      const domain = parts[0];
+
+      // Empty retained message = deleted record
+      if (!raw) {
+        if (domain === 'posts' && parts[1]) {
+          delete state.posts[parts[1]];
+          renderAll();
+        }
+        return;
+      }
+
+      let data;
+      try { data = JSON.parse(raw); } catch { return; }
+
+      if (domain === 'users' && parts[1]) {
+        state.users[parts[1]] = data;
+      } else if (domain === 'presence' && parts[1]) {
+        state.presence[parts[1]] = data;
+      } else if (domain === 'posts' && parts[1]) {
+        state.posts[parts[1]] = data;
+      } else if (domain === 'comments' && parts[1] && parts[2]) {
+        if (!state.comments[parts[1]]) state.comments[parts[1]] = {};
+        state.comments[parts[1]][parts[2]] = data;
+      } else if (domain === 'reactions' && parts[1] && parts[2]) {
+        if (!state.reactions[parts[1]]) state.reactions[parts[1]] = {};
+        state.reactions[parts[1]][parts[2]] = data;
+      } else if (domain === 'stories' && parts[1]) {
+        if (Date.now() - data.createdAt < 86400000) {
+          state.stories[parts[1]] = data;
+        }
+      } else if (domain === 'friends' && currentUser && parts[1] === currentUser.id) {
+        const peerId = parts[2];
+        const prev = state.friends[peerId];
+        state.friends[peerId] = data;
+        if (data.status === 'pending_in' && (!prev || prev.status !== 'pending_in')) {
+          showToast(`🤝 ${data.peerName || 'Tvorca'} ti poslal žiadosť o priateľstvo!`);
+        } else if (data.status === 'accepted' && (!prev || prev.status !== 'accepted')) {
+          subscribeDmPairs();
+        }
+      } else if ((domain === 'dm' || domain === 'inbox') && data.id) {
+        const pairId = data.pairId;
+        if (!state.messages[pairId]) state.messages[pairId] = {};
+        const isNew = !state.messages[pairId][data.id];
+        state.messages[pairId][data.id] = data;
+        if (isNew && currentUser && data.from !== currentUser.id) {
+          if (!state.openChats.includes(data.from)) state.openChats.push(data.from);
+          showToast(`💬 Nová správa od ${state.users[data.from]?.name || 'priateľa'}`);
+        }
+        renderChats();
+      } else if (domain === 'rtc' && currentUser && parts[1] === currentUser.id) {
+        handleRtcSignal(data);
+        return;
+      }
+
+      saveLocalCache();
+      renderAll();
+    }
+
+    // =========================================================================
+    // ÚČET & PROFIL
+    // =========================================================================
+    function openAuthModal(required = false) {
+      document.getElementById('authCancelBtn').classList.toggle('hidden', required || !currentUser);
+      if (currentUser) {
+        document.getElementById('authName').value = currentUser.name;
+        document.getElementById('authHandle').value = currentUser.handle;
+        document.getElementById('authNiche').value = currentUser.niche;
+        document.getElementById('authSubs').value = currentUser.subs;
+        document.getElementById('authBio').value = currentUser.bio || '';
+      }
+      document.getElementById('authModal').classList.add('open');
+    }
+
+    function openProfileModal() { openAuthModal(false); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function saveProfileAndLogin() {
+      const name = document.getElementById('authName').value.trim();
+      let handle = document.getElementById('authHandle').value.trim();
+      if (!name) return showToast('Zadaj názov svojho YouTube kanála!');
+      if (!handle) handle = '@' + name.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!handle.startsWith('@')) handle = '@' + handle;
+
+      const user = {
+        id: currentUser ? currentUser.id : 'u_' + uid(),
+        name,
+        handle,
+        niche: document.getElementById('authNiche').value,
+        subs: Number(document.getElementById('authSubs').value) || 0,
+        bio: document.getElementById('authBio').value.trim() || 'Tvorca na YTManager',
+        updatedAt: Date.now()
+      };
+
+      currentUser = user;
+      localStorage.setItem('ytm_current_user', JSON.stringify(user));
+      state.users[user.id] = user;
+      saveLocalCache();
+      closeModal('authModal');
+      connectMQTT();
+      renderAll();
+      showToast(`Vitaj, ${user.name}! Kanál je pripojený do cloudu.`);
+    }
+
+    // =========================================================================
+    // PRÍSPEVKY, PRÍBEHY, REAKCIE & KOMENTÁRE
+    // =========================================================================
+    function handlePostImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 680;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          composerImageData = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('composerImgPreview').src = composerImageData;
+          document.getElementById('imagePreviewWrap').classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPostImage() {
+      composerImageData = null;
+      document.getElementById('postImgInput').value = '';
+      document.getElementById('imagePreviewWrap').classList.add('hidden');
+    }
+
+    function publishPost() {
+      if (!currentUser) return openAuthModal(true);
+      const text = document.getElementById('postText').value.trim();
+      const ytUrl = document.getElementById('postYtUrl').value.trim();
+      const tag = document.getElementById('postTag').value;
+
+      if (!text && !ytUrl && !composerImageData) {
+        return showToast('Napíš text, vlož YouTube link alebo obrázok!');
+      }
+
+      const post = {
+        id: 'p_' + uid(),
+        authorId: currentUser.id,
+        authorName: currentUser.name,
+        authorHandle: currentUser.handle,
+        authorNiche: currentUser.niche,
+        text,
+        ytId: extractYouTubeId(ytUrl),
+        image: composerImageData || null,
+        tag,
+        createdAt: Date.now()
+      };
+
+      state.posts[post.id] = post;
+      saveLocalCache();
+      publishCloud(`${TOPIC_PREFIX}/posts/${post.id}`, post, true);
+
+      document.getElementById('postText').value = '';
+      document.getElementById('postYtUrl').value = '';
+      clearPostImage();
+      renderAll();
+      showToast('✅ Príspevok zverejnený v cloude!');
+    }
+
+    function deletePost(postId) {
+      delete state.posts[postId];
+      saveLocalCache();
+      publishCloud(`${TOPIC_PREFIX}/posts/${postId}`, null, true);
+      renderAll();
+      showToast('🗑️ Príspevok odstránený.');
+    }
+
+    function toggleReaction(postId, emoji) {
+      if (!currentUser) return;
+      if (!state.reactions[postId]) state.reactions[postId] = {};
+      const existing = state.reactions[postId][currentUser.id];
+      const next = (existing && existing.emoji === emoji) ? null : { userId: currentUser.id, emoji };
+
+      if (next) state.reactions[postId][currentUser.id] = next;
+      else delete state.reactions[postId][currentUser.id];
+
+      saveLocalCache();
+      publishCloud(`${TOPIC_PREFIX}/reactions/${postId}/${currentUser.id}`, next, true);
+      renderAll();
+    }
+
+    function addComment(postId) {
+      if (!currentUser) return;
+      const inp = document.getElementById(`comment-inp-${postId}`);
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const comment = {
+        id: 'c_' + uid(),
+        postId,
+        authorId: currentUser.id,
+        authorName: currentUser.name,
+        text,
+        createdAt: Date.now()
+      };
+      if (!state.comments[postId]) state.comments[postId] = {};
+      state.comments[postId][comment.id] = comment;
+      inp.value = '';
+      saveLocalCache();
+      publishCloud(`${TOPIC_PREFIX}/comments/${postId}/${comment.id}`, comment, true);
+      renderAll();
+    }
+
+    function toggleSavePost(postId) {
+      const idx = state.savedPosts.indexOf(postId);
+      if (idx === -1) {
+        state.savedPosts.push(postId);
+        showToast('🔖 Príspevok uložený');
+      } else {
+        state.savedPosts.splice(idx, 1);
+        showToast('Odstránené z uložených');
+      }
+      saveLocalCache();
+      renderAll();
+    }
+
+    function openStoryModal() { document.getElementById('storyModal').classList.add('open'); }
+    function publishStory() {
+      if (!currentUser) return;
+      const title = document.getElementById('storyTitleInput').value.trim();
+      if (!title) return showToast('Napíš text príbehu!');
+      const story = {
+        id: 's_' + uid(),
+        authorId: currentUser.id,
+        authorName: currentUser.name,
+        text: title,
+        bg: document.getElementById('storyColorInput').value,
+        createdAt: Date.now()
+      };
+      state.stories[story.id] = story;
+      saveLocalCache();
+      publishCloud(`${TOPIC_PREFIX}/stories/${story.id}`, story, true);
+      document.getElementById('storyTitleInput').value = '';
+      closeModal('storyModal');
+      renderAll();
+      showToast('⚡ Príbeh bol pridaný!');
+    }
+
+    // =========================================================================
+    // PRIATELIA & SÚKROMNÝ CHAT (MESSENGER)
+    // =========================================================================
+    function sendFriendRequest(peerId) {
+      if (!currentUser || peerId === currentUser.id) return;
+      const peer = state.users[peerId];
+      if (!peer) return;
+
+      const myRec = { peerId, peerName: peer.name, status: 'pending_out', updatedAt: Date.now() };
+      const theirRec = { peerId: currentUser.id, peerName: currentUser.name, status: 'pending_in', updatedAt: Date.now() };
+
+      state.friends[peerId] = myRec;
+      saveLocalCache();
+      publishCloud(`${TOPIC_PREFIX}/friends/${currentUser.id}/${peerId}`, myRec, true);
+      publishCloud(`${TOPIC_PREFIX}/friends/${peerId}/${currentUser.id}`, theirRec, true);
+      renderAll();
+      showToast(`📩 Žiadosť odoslaná tvorcovi ${peer.name}`);
+    }
+
+    function acceptFriend(peerId) {
+      if (!currentUser) return;
+      const peer = state.users[peerId] || { name: state.friends[peerId]?.peerName || 'Tvorca' };
+      const myRec = { peerId, peerName: peer.name, status: 'accepted', updatedAt: Date.now() };
+      const theirRec = { peerId: currentUser.id, peerName: currentUser.name, status: 'accepted', updatedAt: Date.now() };
+
+      state.friends[peerId] = myRec;
+      saveLocalCache();
+      publishCloud(`${TOPIC_PREFIX}/friends/${currentUser.id}/${peerId}`, myRec, true);
+      publishCloud(`${TOPIC_PREFIX}/friends/${peerId}/${currentUser.id}`, theirRec, true);
+      subscribeDmPairs();
+      renderAll();
+      showToast(`🎉 Teraz ste priatelia s ${peer.name}!`);
+    }
+
+    function openChat(peerId) {
+      if (!currentUser || peerId === currentUser.id) return;
+      if (!state.openChats.includes(peerId)) state.openChats.push(peerId);
+      if (state.openChats.length > 2) state.openChats.shift();
+      const pairId = [currentUser.id, peerId].sort().join('__');
+      if (mqttClient && mqttConnected) {
+        mqttClient.subscribe(`${TOPIC_PREFIX}/dm/${pairId}/+`, { qos: 1 });
+      }
+      renderChats();
+    }
+
+    function closeChat(peerId) {
+      state.openChats = state.openChats.filter(id => id !== peerId);
+      renderChats();
+    }
+
+    function sendPrivateMessage(peerId) {
+      if (!currentUser) return;
+      const inp = document.getElementById(`chat-inp-${peerId}`);
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const pairId = [currentUser.id, peerId].sort().join('__');
+      const msg = {
+        id: 'm_' + uid(),
+        pairId,
+        from: currentUser.id,
+        to: peerId,
+        text,
+        createdAt: Date.now()
+      };
+      if (!state.messages[pairId]) state.messages[pairId] = {};
+      state.messages[pairId][msg.id] = msg;
+      inp.value = '';
+      saveLocalCache();
+
+      publishCloud(`${TOPIC_PREFIX}/dm/${pairId}/${msg.id}`, msg, true);
+      publishCloud(`${TOPIC_PREFIX}/inbox/${peerId}/${msg.id}`, msg, false);
+      renderChats();
+    }
+
+    // =========================================================================
+    // SÚKROMNÉ HOVORY (WebRTC cez MQTT Signaling)
+    // =========================================================================
+    function playRingtone() {
+      stopRingtone();
+      const beep = () => {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, ctx.currentTime);
+          osc.frequency.setValueAtTime(660, ctx.currentTime + 0.18);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.46);
+        } catch (e) {}
+      };
+      beep();
+      rtc.ringtoneInterval = setInterval(beep, 1800);
+    }
+
+    function stopRingtone() {
+      if (rtc.ringtoneInterval) {
+        clearInterval(rtc.ringtoneInterval);
+        rtc.ringtoneInterval = null;
+      }
+    }
+
+    async function startCall(peerId, isVideo = true) {
+      if (!currentUser || peerId === currentUser.id) return;
+      if (!mqttConnected) return showToast('Pre hovor musí byť aktívne pripojenie ku cloudu!');
+      if (rtc.pc) return showToast('Už prebieha iný hovor!');
+
+      rtc.peerId = peerId;
+      rtc.callId = 'call_' + uid();
+      rtc.isVideo = isVideo;
+
+      try {
+        rtc.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
+      } catch (err) {
+        if (isVideo) {
+          try {
+            rtc.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            rtc.isVideo = false;
+            showToast('Kamera nedostupná, prepínam na hlasový hovor.');
+          } catch (e2) {
+            return showToast('Nepodarilo sa získať prístup k mikrofónu/kamere.');
+          }
+        } else {
+          return showToast('Nepodarilo sa získať prístup k mikrofónu.');
+        }
+      }
+
+      openCallUI(peerId, 'Vyzváňam...');
+      setupPeerConnection(peerId, rtc.callId);
+
+      const offer = await rtc.pc.createOffer();
+      await rtc.pc.setLocalDescription(offer);
+
+      publishCloud(`${TOPIC_PREFIX}/rtc/${peerId}/${rtc.callId}`, {
+        type: 'call-offer',
+        callId: rtc.callId,
+        from: currentUser.id,
+        fromName: currentUser.name,
+        isVideo: rtc.isVideo,
+        sdp: offer
+      }, false);
+    }
+
+    function setupPeerConnection(peerId, callId) {
+      rtc.pc = new RTCPeerConnection(RTC_CONFIG);
+
+      if (rtc.localStream) {
+        rtc.localStream.getTracks().forEach(t => rtc.pc.addTrack(t, rtc.localStream));
+        document.getElementById('localVideo').srcObject = rtc.localStream;
+      }
+
+      rtc.pc.ontrack = (event) => {
+        const remoteVid = document.getElementById('remoteVideo');
+        remoteVid.srcObject = event.streams[0];
+        document.getElementById('callFallbackAvatar').classList.add('hidden');
+      };
+
+      rtc.pc.onicecandidate = (event) => {
+        if (event.candidate) {
+          publishCloud(`${TOPIC_PREFIX}/rtc/${peerId}/${callId}`, {
+            type: 'ice-candidate',
+            callId,
+            from: currentUser.id,
+            candidate: event.candidate
+          }, false);
+        }
+      };
+
+      rtc.pc.onconnectionstatechange = () => {
+        if (!rtc.pc) return;
+        const st = rtc.pc.connectionState;
+        if (st === 'connected') {
+          document.getElementById('activeCallStatus').textContent = '🔒 Súkromné spojenie aktívne';
+          startCallTimer();
+        } else if (st === 'disconnected' || st === 'failed' || st === 'closed') {
+          endActiveCall(false);
+        }
+      };
+    }
+
+    async function handleRtcSignal(msg) {
+      if (msg.type === 'call-offer') {
+        if (rtc.pc || rtc.pendingOffer) {
+          publishCloud(`${TOPIC_PREFIX}/rtc/${msg.from}/${msg.callId}`, { type: 'call-reject', callId: msg.callId, from: currentUser.id }, false);
+          return;
+        }
+        rtc.pendingOffer = msg;
+        document.getElementById('callerName').textContent = msg.fromName || 'Tvorca';
+        document.getElementById('callerAvatar').textContent = getInitials(msg.fromName);
+        document.getElementById('callerTypeText').textContent = msg.isVideo ? 'Prichádzajúci videohovor' : 'Prichádzajúci hlasový hovor';
+        document.getElementById('incomingCallModal').classList.add('open');
+        playRingtone();
+      } else if (msg.type === 'call-answer' && rtc.pc && msg.callId === rtc.callId) {
+        await rtc.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        flushCandidates(msg.callId);
+        document.getElementById('activeCallStatus').textContent = 'Pripájam médiá...';
+      } else if (msg.type === 'ice-candidate') {
+        if (rtc.pc && rtc.pc.remoteDescription && msg.callId === rtc.callId) {
+          try { await rtc.pc.addIceCandidate(new RTCIceCandidate(msg.candidate)); } catch (e) {}
+        } else {
+          if (!rtc.pendingCandidates[msg.callId]) rtc.pendingCandidates[msg.callId] = [];
+          rtc.pendingCandidates[msg.callId].push(msg.candidate);
+        }
+      } else if (msg.type === 'call-reject' && msg.callId === rtc.callId) {
+        showToast('📵 Hovor bol odmietnutý.');
+        endActiveCall(false);
+      } else if (msg.type === 'call-end') {
+        if (rtc.pendingOffer && rtc.pendingOffer.callId === msg.callId) {
+          stopRingtone();
+          rtc.pendingOffer = null;
+          closeModal('incomingCallModal');
+        }
+        if (rtc.callId === msg.callId) {
+          showToast('📞 Druhá strana ukončila hovor.');
+          endActiveCall(false);
+        }
+      }
+    }
+
+    async function flushCandidates(callId) {
+      const list = rtc.pendingCandidates[callId] || [];
+      for (const c of list) {
+        try { await rtc.pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
+      }
+      delete rtc.pendingCandidates[callId];
+    }
+
+    async function acceptIncomingCall(withVideo) {
+      stopRingtone();
+      closeModal('incomingCallModal');
+      const offerMsg = rtc.pendingOffer;
+      rtc.pendingOffer = null;
+      if (!offerMsg) return;
+
+      rtc.peerId = offerMsg.from;
+      rtc.callId = offerMsg.callId;
+      rtc.isVideo = withVideo;
+
+      try {
+        rtc.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
+      } catch (e) {
+        try {
+          rtc.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          rtc.isVideo = false;
+        } catch (e2) {
+          return rejectIncomingCall();
+        }
+      }
+
+      openCallUI(offerMsg.from, 'Spájam hovor...');
+      setupPeerConnection(offerMsg.from, offerMsg.callId);
+
+      await rtc.pc.setRemoteDescription(new RTCSessionDescription(offerMsg.sdp));
+      await flushCandidates(offerMsg.callId);
+
+      const answer = await rtc.pc.createAnswer();
+      await rtc.pc.setLocalDescription(answer);
+
+      publishCloud(`${TOPIC_PREFIX}/rtc/${offerMsg.from}/${offerMsg.callId}`, {
+        type: 'call-answer',
+        callId: offerMsg.callId,
+        from: currentUser.id,
+        sdp: answer
+      }, false);
+    }
+
+    function rejectIncomingCall() {
+      stopRingtone();
+      closeModal('incomingCallModal');
+      if (rtc.pendingOffer) {
+        publishCloud(`${TOPIC_PREFIX}/rtc/${rtc.pendingOffer.from}/${rtc.pendingOffer.callId}`, {
+          type: 'call-reject',
+          callId: rtc.pendingOffer.callId,
+          from: currentUser.id
+        }, false);
+        rtc.pendingOffer = null;
+      }
+    }
+
+    function openCallUI(peerId, statusText) {
+      const peerName = state.users[peerId]?.name || 'Priateľ';
+      document.getElementById('activeCallPeer').textContent = peerName;
+      document.getElementById('activeCallStatus').textContent = statusText;
+      document.getElementById('callRemoteAvatar').textContent = getInitials(peerName);
+      document.getElementById('callFallbackName').textContent = peerName;
+      document.getElementById('callFallbackAvatar').classList.remove('hidden');
+      document.getElementById('callTimer').textContent = '00:00';
+      document.getElementById('callOverlay').classList.add('active');
+    }
+
+    function startCallTimer() {
+      if (rtc.timerInterval) return;
+      rtc.seconds = 0;
+      rtc.timerInterval = setInterval(() => {
+        rtc.seconds++;
+        const m = String(Math.floor(rtc.seconds / 60)).padStart(2, '0');
+        const s = String(rtc.seconds % 60).padStart(2, '0');
+        document.getElementById('callTimer').textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function toggleMic() {
+      if (!rtc.localStream) return;
+      rtc.micMuted = !rtc.micMuted;
+      rtc.localStream.getAudioTracks().forEach(t => t.enabled = !rtc.micMuted);
+      document.getElementById('btnMuteMic').classList.toggle('off', rtc.micMuted);
+    }
+
+    function toggleCam() {
+      if (!rtc.localStream) return;
+      rtc.camOff = !rtc.camOff;
+      rtc.localStream.getVideoTracks().forEach(t => t.enabled = !rtc.camOff);
+      document.getElementById('btnToggleCam').classList.toggle('off', rtc.camOff);
+    }
+
+    async function toggleScreenShare() {
+      if (!rtc.pc) return;
+      try {
+        if (!rtc.screenStream) {
+          rtc.screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+          const screenTrack = rtc.screenStream.getVideoTracks()[0];
+          const sender = rtc.pc.getSenders().find(s => s.track && s.track.kind === 'video');
+          if (sender) sender.replaceTrack(screenTrack);
+          screenTrack.onended = () => stopScreenShare();
+          document.getElementById('btnScreenShare').classList.add('off');
+        } else {
+          stopScreenShare();
+        }
+      } catch (e) {
+        showToast('Zdieľanie obrazovky bolo zrušené.');
+      }
+    }
+
+    function stopScreenShare() {
+      if (rtc.screenStream) {
+        rtc.screenStream.getTracks().forEach(t => t.stop());
+        rtc.screenStream = null;
+      }
+      if (rtc.pc && rtc.localStream) {
+        const camTrack = rtc.localStream.getVideoTracks()[0];
+        const sender = rtc.pc.getSenders().find(s => s.track && s.track.kind === 'video');
+        if (sender && camTrack) sender.replaceTrack(camTrack);
+      }
+      document.getElementById('btnScreenShare').classList.remove('off');
+    }
+
+    function endActiveCall(notifyPeer) {
+      if (notifyPeer && rtc.peerId && rtc.callId) {
+        publishCloud(`${TOPIC_PREFIX}/rtc/${rtc.peerId}/${rtc.callId}`, {
+          type: 'call-end',
+          callId: rtc.callId,
+          from: currentUser.id
+        }, false);
+      }
+      stopScreenShare();
+      if (rtc.localStream) rtc.localStream.getTracks().forEach(t => t.stop());
+      if (rtc.pc) rtc.pc.close();
+      clearInterval(rtc.timerInterval);
+
+      rtc.pc = null;
+      rtc.localStream = null;
+      rtc.peerId = null;
+      rtc.callId = null;
+      rtc.timerInterval = null;
+      rtc.micMuted = false;
+      rtc.camOff = false;
+
+      document.getElementById('remoteVideo').srcObject = null;
+      document.getElementById('localVideo').srcObject = null;
+      document.getElementById('btnMuteMic').classList.remove('off');
+      document.getElementById('btnToggleCam').classList.remove('off');
+      document.getElementById('callOverlay').classList.remove('active');
+    }
+
+    // =========================================================================
+    // PREPÍNANIE POHĽADOV A RENDERING
+    // =========================================================================
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      ['feed', 'videos', 'friends', 'saved', 'studio'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      renderAll();
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('ytm_theme', next);
+    }
+
+    function updateThumbnailPreview() {
+      const title = document.getElementById('simTitle').value.trim();
+      const img = document.getElementById('simImgUrl').value.trim();
+      document.getElementById('simTitleOut').textContent = title || 'Tvoj pútavý názov videa sa zobrazí tu...';
+      document.getElementById('simChannelOut').textContent = `${currentUser?.name || 'Tvoj Kanál'} • 0 zhliadnutí • Práve teraz`;
+      const box = document.getElementById('simThumbBox');
+      if (img) box.innerHTML = `<img src="${esc(img)}" style="width:100%;height:100%;object-fit:cover;">`;
+      else box.textContent = 'Náhľad miniatúry 16:9';
+    }
+
+    function renderAll() {
+      renderProfileUI();
+      renderStories();
+      renderPosts();
+      renderCreators();
+      renderSidebars();
+      renderChats();
+    }
+
+    function renderProfileUI() {
+      if (!currentUser) return;
+      const ini = getInitials(currentUser.name);
+      document.getElementById('navAvatar').textContent = ini;
+      document.getElementById('composerAvatar').textContent = ini;
+
+      const myPostsCount = Object.values(state.posts).filter(p => p.authorId === currentUser.id).length;
+      const myFriendsCount = Object.values(state.friends).filter(f => f.status === 'accepted').length;
+
+      document.getElementById('leftProfileCard').innerHTML = `
+        <div class="profile-mini-top">
+          <div class="avatar">${esc(ini)}</div>
+          <div style="min-width:0;">
+            <div style="font-weight:800; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(currentUser.name)}</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">${esc(currentUser.handle)} • ${esc(currentUser.niche)}</div>
+          </div>
+        </div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">${esc(currentUser.bio)}</div>
+        <div class="profile-stats">
+          <div><div class="stat-val">${formatSubs(currentUser.subs)}</div><div class="stat-lbl">Odberateľov</div></div>
+          <div><div class="stat-val">${myPostsCount}</div><div class="stat-lbl">Príspevkov</div></div>
+          <div><div class="stat-val">${myFriendsCount}</div><div class="stat-lbl">Priateľov</div></div>
+        </div>
+      `;
+    }
+
+    function renderStories() {
+      const bar = document.getElementById('storiesBar');
+      const stories = Object.values(state.stories).sort((a, b) => b.createdAt - a.createdAt);
+      let html = `
+        <div class="story-card story-add" onclick="openStoryModal()">
+          <div class="story-add-btn">+</div>
+          <div style="font-size:0.78rem; font-weight:700;">Pridať Story</div>
+        </div>
+      `;
+      stories.forEach(s => {
+        html += `
+          <div class="story-card">
+            <div class="story-bg" style="background:${esc(s.bg)}"></div>
+            <div class="story-content">
+              <div class="story-tag">${esc(s.text)}</div>
+              <div class="story-author">${esc(s.authorName)}</div>
+            </div>
+          </div>
+        `;
+      });
+      bar.innerHTML = html;
+    }
+
+    function buildPostHTML(p) {
+      const author = state.users[p.authorId] || { name: p.authorName, handle: p.authorHandle, niche: p.authorNiche };
+      const postReacts = Object.values(state.reactions[p.id] || {});
+      const myReact = currentUser ? state.reactions[p.id]?.[currentUser.id] : null;
+      const postComments = Object.values(state.comments[p.id] || {}).sort((a, b) => a.createdAt - b.createdAt);
+      const isSaved = state.savedPosts.includes(p.id);
+      const isMine = currentUser && p.authorId === currentUser.id;
+
+      const reactIcons = [...new Set(postReacts.map(r => r.emoji))].join(' ');
+
+      return `
+        <article class="card post-card">
+          <div class="post-header">
+            <div class="post-user">
+              <div class="avatar">${esc(getInitials(author.name))}</div>
+              <div>
+                <div class="post-author">
+                  <span>${esc(author.name)}</span>
+                  <span class="yt-badge">${esc(p.tag)}</span>
+                  <span class="niche-badge">${esc(author.niche || 'YouTuber')}</span>
+                </div>
+                <div class="post-meta">${esc(author.handle)} • ${formatTime(p.createdAt)}</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm btn-secondary" onclick="toggleSavePost('${p.id}')" title="Uložiť">${isSaved ? '🔖' : '📑'}</button>
+              ${isMine ? `<button class="btn btn-sm btn-secondary" onclick="deletePost('${p.id}')" title="Vymazať">🗑️</button>` : ''}
+            </div>
+          </div>
+
+          ${p.text ? `<div class="post-text">${esc(p.text)}</div>` : ''}
+
+          ${p.ytId ? `
+            <div class="post-media">
+              <div class="yt-embed">
+                <iframe src="https://www.youtube.com/embed/${esc(p.ytId)}" allowfullscreen loading="lazy"></iframe>
+              </div>
+            </div>
+          ` : ''}
+
+          ${p.image ? `
+            <div class="post-media">
+              <img src="${esc(p.image)}" alt="Obrázok príspevku" loading="lazy" />
+            </div>
+          ` : ''}
+
+          <div class="post-stats">
+            <span>${reactIcons} ${postReacts.length} reakcií</span>
+            <span>${postComments.length} komentárov</span>
+          </div>
+
+          <div class="post-actions">
+            <div class="reaction-wrapper">
+              <div class="reaction-tray">
+                <button class="react-emoji" onclick="toggleReaction('${p.id}','👍')">👍</button>
+                <button class="react-emoji" onclick="toggleReaction('${p.id}','🔥')">🔥</button>
+                <button class="react-emoji" onclick="toggleReaction('${p.id}','❤️')">❤️</button>
+                <button class="react-emoji" onclick="toggleReaction('${p.id}','🚀')">🚀</button>
+              </div>
+              <button class="post-act-btn ${myReact ? 'reacted' : ''}" style="width:100%" onclick="toggleReaction('${p.id}','👍')">
+                ${myReact ? myReact.emoji + ' Páči sa mi' : '👍 Páči sa mi'}
+              </button>
+            </div>
+            <button class="post-act-btn" onclick="document.getElementById('comment-inp-${p.id}').focus()">💬 Komentovať</button>
+            <button class="post-act-btn" onclick="openChat('${p.authorId}')">✉️ Správa</button>
+          </div>
+
+          <div class="comments-box">
+            ${postComments.map(c => `
+              <div class="comment-item">
+                <div class="avatar avatar-sm">${esc(getInitials(c.authorName))}</div>
+                <div class="comment-bubble">
+                  <strong style="font-size:0.8rem;">${esc(c.authorName)}</strong>
+                  <div>${esc(c.text)}</div>
+                </div>
+              </div>
+            `).join('')}
+            <div class="comment-form">
+              <input id="comment-inp-${p.id}" class="input-sm" placeholder="Napíš komentár..." onkeydown="if(event.key==='Enter') addComment('${p.id}')" />
+              <button class="btn btn-sm btn-primary" onclick="addComment('${p.id}')">Odoslať</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderPosts() {
+      const q = document.getElementById('globalSearch').value.trim().toLowerCase();
+      const all = Object.values(state.posts).sort((a, b) => b.createdAt - a.createdAt);
+      const filtered = q ? all.filter(p => (p.text + p.authorName + p.tag).toLowerCase().includes(q)) : all;
+
+      const emptyCard = `<div class="card" style="text-align:center; padding:34px; color:var(--text-muted);">Zatiaľ žiadne príspevky v tomto zobrazení. Napíš prvý príspevok alebo vlož YouTube odkaz! 🚀</div>`;
+
+      document.getElementById('feedPosts').innerHTML = filtered.length ? filtered.map(buildPostHTML).join('') : emptyCard;
+
+      const vids = filtered.filter(p => p.ytId);
+      document.getElementById('videosFeed').innerHTML = vids.length ? vids.map(buildPostHTML).join('') : emptyCard;
+
+      const saved = filtered.filter(p => state.savedPosts.includes(p.id));
+      document.getElementById('savedFeed').innerHTML = saved.length ? saved.map(buildPostHTML).join('') : emptyCard;
+    }
+
+    function renderCreators() {
+      const pending = Object.values(state.friends).filter(f => f.status === 'pending_in');
+      const badge = document.getElementById('friendReqBadge');
+      badge.textContent = pending.length;
+      badge.classList.toggle('hidden', pending.length === 0);
+
+      const reqCard = document.getElementById('pendingRequestsCard');
+      reqCard.classList.toggle('hidden', pending.length === 0);
+      document.getElementById('pendingRequestsList').innerHTML = pending.map(f => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-surface-2); padding:10px 14px; border-radius:12px;">
+          <div><strong>${esc(f.peerName)}</strong> chce byť tvoj priateľ</div>
+          <button class="btn btn-sm btn-green" onclick="acceptFriend('${f.peerId}')">✓ Potvrdiť</button>
+        </div>
+      `).join('');
+
+      const niche = document.getElementById('nicheFilter').value;
+      const q = document.getElementById('globalSearch').value.trim().toLowerCase();
+      const creators = Object.values(state.users).filter(u => {
+        if (currentUser && u.id === currentUser.id) return false;
+        if (niche !== 'all' && u.niche !== niche) return false;
+        if (q && !(u.name + u.handle + u.niche).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('creatorsGrid');
+      if (!creators.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Zatiaľ sa v cloude neobjavili žiadni ďalší tvorcovia. Otvor stránku na druhom zariadení alebo v inkognito okne a zaregistruj druhý kanál!</div>`;
+        return;
+      }
+
+      grid.innerHTML = creators.map(u => {
+        const online = state.presence[u.id]?.online;
+        const fr = state.friends[u.id];
+        let actionBtn = `<button class="btn btn-sm btn-primary" onclick="sendFriendRequest('${u.id}')">+ Pridať priateľa</button>`;
+        if (fr?.status === 'accepted') {
+          actionBtn = `
+            <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
+              <button class="btn btn-sm btn-secondary" onclick="openChat('${u.id}')">💬 Chat</button>
+              <button class="btn btn-sm btn-green" onclick="startCall('${u.id}', true)">📹 Video</button>
+            </div>
+          `;
+        } else if (fr?.status === 'pending_out') {
+          actionBtn = `<button class="btn btn-sm btn-secondary" disabled>Žiadosť odoslaná</button>`;
+        } else if (fr?.status === 'pending_in') {
+          actionBtn = `<button class="btn btn-sm btn-green" onclick="acceptFriend('${u.id}')">✓ Potvrdiť</button>`;
+        }
+
+        return `
+          <div class="card creator-card">
+            <div class="avatar avatar-lg">
+              ${esc(getInitials(u.name))}
+              <span class="status-ring ${online ? 'online' : ''}"></span>
+            </div>
+            <div>
+              <div style="font-weight:700;">${esc(u.name)}</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">${esc(u.handle)} • ${esc(u.niche)}</div>
+              <div style="font-size:0.76rem; color:var(--accent); font-weight:700; margin-top:2px;">${formatSubs(u.subs)} odberateľov</div>
+            </div>
+            ${actionBtn}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSidebars() {
+      const accepted = Object.values(state.friends).filter(f => f.status === 'accepted');
+      let onlineCount = 0;
+
+      const listHtml = accepted.map(f => {
+        const u = state.users[f.peerId] || { id: f.peerId, name: f.peerName };
+        const online = state.presence[u.id]?.online;
+        if (online) onlineCount++;
+        return `
+          <div class="friend-row">
+            <div class="friend-info" onclick="openChat('${u.id}')">
+              <div class="avatar avatar-sm">
+                ${esc(getInitials(u.name))}
+                <span class="status-ring ${online ? 'online' : ''}"></span>
+              </div>
+              <div style="min-width:0;">
+                <div class="friend-name">${esc(u.name)}</div>
+                <div class="friend-sub">${online ? 'Online' : 'Offline'}</div>
+              </div>
+            </div>
+            <div class="friend-btns">
+              <button class="mini-call-btn" onclick="startCall('${u.id}', false)" title="Hlasový hovor">📞</button>
+              <button class="mini-call-btn" onclick="startCall('${u.id}', true)" title="Videohovor">📹</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('onlineFriendsCount').textContent = `${onlineCount} online`;
+      document.getElementById('friendsSidebarList').innerHTML = listHtml || `<div style="font-size:0.82rem; color:var(--text-muted); padding:6px;">Zatiaľ nemáš pridaných priateľov. Pozri kartu Tvorcovia!</div>`;
+
+      const cloudUsers = Object.values(state.users).filter(u => !currentUser || u.id !== currentUser.id).slice(0, 6);
+      document.getElementById('activeCreatorsMini').innerHTML = cloudUsers.map(u => {
+        const online = state.presence[u.id]?.online;
+        return `
+          <div class="friend-row">
+            <div class="friend-info" onclick="openChat('${u.id}')">
+              <div class="avatar avatar-sm">
+                ${esc(getInitials(u.name))}
+                <span class="status-ring ${online ? 'online' : ''}"></span>
+              </div>
+              <div style="min-width:0;">
+                <div class="friend-name">${esc(u.name)}</div>
+                <div class="friend-sub">${esc(u.niche)} • ${formatSubs(u.subs)}</div>
+              </div>
+            </div>
+            <button class="mini-call-btn" onclick="startCall('${u.id}', true)" title="Zavolať">📹</button>
+          </div>
+        `;
+      }).join('') || `<div style="font-size:0.8rem; color:var(--text-muted);">Čakám na ďalších tvorcov v cloude...</div>`;
+    }
+
+    function renderChats() {
+      const dock = document.getElementById('chatDock');
+      if (!currentUser) { dock.innerHTML = ''; return; }
+
+      dock.innerHTML = state.openChats.map(peerId => {
+        const peer = state.users[peerId] || { id: peerId, name: state.friends[peerId]?.peerName || 'Tvorca' };
+        const online = state.presence[peerId]?.online;
+        const pairId = [currentUser.id, peerId].sort().join('__');
+        const msgs = Object.values(state.messages[pairId] || {}).sort((a, b) => a.createdAt - b.createdAt);
+
+        return `
+          <div class="chat-box">
+            <div class="chat-header">
+              <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                <div class="avatar avatar-sm">
+                  ${esc(getInitials(peer.name))}
+                  <span class="status-ring ${online ? 'online' : ''}"></span>
+                </div>
+                <div style="min-width:0;">
+                  <div style="font-weight:700; font-size:0.86rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(peer.name)}</div>
+                  <div style="font-size:0.7rem; color:${online ? 'var(--green)' : 'var(--text-muted)'};">${online ? 'Online' : 'Offline'}</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:4px;">
+                <button class="mini-call-btn" onclick="startCall('${peerId}', false)" title="Hlasový hovor">📞</button>
+                <button class="mini-call-btn" onclick="startCall('${peerId}', true)" title="Videohovor">📹</button>
+                <button class="mini-call-btn" onclick="closeChat('${peerId}')" title="Zavrieť">✕</button>
+              </div>
+            </div>
+            <div class="chat-messages" id="chat-msgs-${peerId}">
+              ${msgs.length ? msgs.map(m => `
+                <div class="msg-bubble ${m.from === currentUser.id ? 'msg-me' : 'msg-them'}">
+                  <div>${esc(m.text)}</div>
+                  <div class="msg-time">${new Date(m.createdAt).toLocaleTimeString('sk-SK', {hour:'2-digit', minute:'2-digit'})}</div>
+                </div>
+              `).join('') : `<div style="text-align:center; font-size:0.78rem; color:var(--text-muted); margin-top:20px;">Začni súkromnú konverzáciu s ${esc(peer.name)} 👋</div>`}
+            </div>
+            <div class="chat-input-bar">
+              <input id="chat-inp-${peerId}" class="input-sm" placeholder="Napíš správu..." onkeydown="if(event.key==='Enter') sendPrivateMessage('${peerId}')" />
+              <button class="btn btn-sm btn-primary" onclick="sendPrivateMessage('${peerId}')">➤</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      state.openChats.forEach(peerId => {
+        const box = document.getElementById(`chat-msgs-${peerId}`);
+        if (box) box.scrollTop = box.scrollHeight;
+      });
+    }
+  </script>
+</body>
+</html>
