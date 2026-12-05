@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="sk" data-theme="dark">
 <head>
@@ -49,12 +50,8 @@
       transition: background 0.25s, color 0.25s;
     }
 
-    button, input, textarea, select {
-      font-family: inherit;
-      color: inherit;
-    }
+    button, input, textarea, select { font-family: inherit; color: inherit; }
 
-    /* Scrollbar */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 99px; }
@@ -96,10 +93,7 @@
       color: #fff;
       box-shadow: 0 4px 14px rgba(255, 46, 76, 0.4);
     }
-    .search-box {
-      position: relative;
-      width: 250px;
-    }
+    .search-box { position: relative; width: 250px; }
     .search-box input {
       width: 100%;
       background: var(--bg-surface-2);
@@ -120,12 +114,7 @@
       pointer-events: none;
     }
 
-    .nav-center {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      height: 100%;
-    }
+    .nav-center { display: flex; align-items: center; gap: 6px; height: 100%; }
     .nav-tab {
       height: 100%;
       padding: 0 22px;
@@ -143,10 +132,7 @@
       transition: all 0.2s;
     }
     .nav-tab:hover { color: var(--text-main); background: var(--bg-hover); }
-    .nav-tab.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-    }
+    .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
     .badge-count {
       background: var(--accent);
       color: #fff;
@@ -170,12 +156,7 @@
       font-size: 0.78rem;
       font-weight: 600;
     }
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--amber);
-    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); }
     .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
     .dot.offline { background: var(--accent); }
 
@@ -207,7 +188,6 @@
       overflow: hidden;
       font-size: 1rem;
     }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .avatar-sm { width: 34px; height: 34px; font-size: 0.85rem; }
     .avatar-lg { width: 64px; height: 64px; font-size: 1.5rem; }
     .status-ring {
@@ -241,7 +221,6 @@
       flex-direction: column;
       gap: 14px;
     }
-
     .card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
@@ -250,11 +229,7 @@
       box-shadow: var(--shadow);
     }
 
-    .profile-mini {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .profile-mini { display: flex; flex-direction: column; gap: 12px; }
     .profile-mini-top { display: flex; align-items: center; gap: 12px; }
     .profile-stats {
       display: grid;
@@ -290,12 +265,7 @@
     .main-col { display: flex; flex-direction: column; gap: 18px; }
 
     /* Stories */
-    .stories-bar {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-    }
+    .stories-bar { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
     .story-card {
       width: 112px;
       height: 175px;
@@ -313,12 +283,7 @@
       transition: transform 0.2s;
     }
     .story-card:hover { transform: translateY(-3px); }
-    .story-bg {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(160deg, #ff2e4c 0%, #6366f1 100%);
-      opacity: 0.85;
-    }
+    .story-bg { position: absolute; inset: 0; opacity: 0.85; }
     .story-card::after {
       content: '';
       position: absolute;
@@ -382,7 +347,6 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-    .action-chips { display: flex; gap: 8px; flex-wrap: wrap; }
     .chip-btn {
       display: inline-flex;
       align-items: center;
@@ -394,7 +358,6 @@
       font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s;
     }
     .chip-btn:hover { background: var(--bg-hover); }
 
@@ -425,366 +388,163 @@
     .post-user { display: flex; align-items: center; gap: 11px; }
     .post-author { font-weight: 700; font-size: 0.96rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .yt-badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 99px;
-      background: var(--accent-soft);
-      color: var(--accent);
+      font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+      background: var(--accent-soft); color: var(--accent);
     }
     .niche-badge {
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 99px;
-      background: var(--blue-soft);
-      color: var(--blue);
+      font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 99px;
+      background: var(--blue-soft); color: var(--blue);
     }
     .post-meta { font-size: 0.78rem; color: var(--text-muted); }
     .post-text { font-size: 0.95rem; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
 
-    .post-media {
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #000;
-    }
-    .post-media img {
-      width: 100%;
-      max-height: 440px;
-      object-fit: cover;
-      display: block;
-    }
-    .yt-embed {
-      position: relative;
-      width: 100%;
-      padding-top: 56.25%;
-    }
-    .yt-embed iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
+    .post-media { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #000; }
+    .post-media img { width: 100%; max-height: 440px; object-fit: cover; display: block; }
+    .yt-embed { position: relative; width: 100%; padding-top: 56.25%; }
+    .yt-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
     .post-stats {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted);
+      padding-bottom: 8px; border-bottom: 1px solid var(--border);
     }
-    .post-actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
+    .post-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .post-act-btn {
-      padding: 8px;
-      border-radius: 10px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      position: relative;
-      transition: background 0.15s, color 0.15s;
+      padding: 8px; border-radius: 10px; border: none; background: transparent;
+      color: var(--text-muted); font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
     }
     .post-act-btn:hover { background: var(--bg-surface-2); color: var(--text-main); }
     .post-act-btn.reacted { color: var(--accent); font-weight: 700; }
 
     .reaction-wrapper { position: relative; }
     .reaction-tray {
-      display: none;
-      position: absolute;
-      bottom: 100%;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border);
-      border-radius: 99px;
-      padding: 5px 8px;
-      gap: 6px;
-      box-shadow: var(--shadow);
-      z-index: 20;
+      display: none; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+      background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: 99px;
+      padding: 5px 8px; gap: 6px; box-shadow: var(--shadow); z-index: 20;
     }
     .reaction-wrapper:hover .reaction-tray { display: flex; }
-    .react-emoji {
-      font-size: 1.25rem;
-      background: none;
-      border: none;
-      cursor: pointer;
-      transition: transform 0.15s;
-    }
+    .react-emoji { font-size: 1.25rem; background: none; border: none; cursor: pointer; transition: transform 0.15s; }
     .react-emoji:hover { transform: scale(1.3); }
 
-    /* Comments */
-    .comments-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
+    .comments-box { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
     .comment-item { display: flex; gap: 9px; align-items: flex-start; }
-    .comment-bubble {
-      background: var(--bg-surface-2);
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      max-width: 100%;
-    }
+    .comment-bubble { background: var(--bg-surface-2); padding: 8px 12px; border-radius: 12px; font-size: 0.86rem; max-width: 100%; }
     .comment-form { display: flex; gap: 8px; margin-top: 4px; }
 
-    /* Right Sidebar - Friends & Calls */
+    /* Right Sidebar */
     .section-title {
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      font-weight: 700;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-muted); font-weight: 700; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
     }
-    .friend-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px;
-      border-radius: 12px;
-      transition: background 0.15s;
-    }
+    .friend-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border-radius: 12px; }
     .friend-row:hover { background: var(--bg-surface-2); }
     .friend-info { display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; flex: 1; }
     .friend-name { font-weight: 600; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .friend-sub { font-size: 0.74rem; color: var(--text-muted); }
     .friend-btns { display: flex; gap: 4px; }
     .mini-call-btn {
-      width: 30px; height: 30px; border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-surface-2);
-      display: grid; place-items: center; cursor: pointer;
-      transition: background 0.15s;
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-surface-2); display: grid; place-items: center; cursor: pointer;
     }
     .mini-call-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    /* Creators Grid */
-    .creators-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 14px;
-    }
-    .creator-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 10px;
-    }
+    .creators-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .creator-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
 
     /* Messenger Floating Drawer */
-    .chat-dock {
-      position: fixed;
-      bottom: 0;
-      right: 24px;
-      z-index: 200;
-      display: flex;
-      gap: 12px;
-      align-items: flex-end;
-    }
+    .chat-dock { position: fixed; bottom: 0; right: 24px; z-index: 200; display: flex; gap: 12px; align-items: flex-end; }
     .chat-box {
-      width: 335px;
-      height: 440px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-bottom: none;
-      border-radius: 16px 16px 0 0;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      width: 335px; height: 440px; background: var(--bg-surface);
+      border: 1px solid var(--border); border-bottom: none; border-radius: 16px 16px 0 0;
+      box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden;
     }
     .chat-header {
-      padding: 11px 14px;
-      background: var(--bg-surface-2);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      padding: 11px 14px; background: var(--bg-surface-2); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .msg-bubble {
-      max-width: 78%;
-      padding: 9px 12px;
-      border-radius: 14px;
-      font-size: 0.87rem;
-      line-height: 1.4;
-      word-break: break-word;
-    }
-    .msg-me {
-      align-self: flex-end;
-      background: var(--accent);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-    .msg-them {
-      align-self: flex-start;
-      background: var(--bg-surface-2);
-      border-bottom-left-radius: 4px;
-    }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .msg-bubble { max-width: 78%; padding: 9px 12px; border-radius: 14px; font-size: 0.87rem; line-height: 1.4; word-break: break-word; }
+    .msg-me { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+    .msg-them { align-self: flex-start; background: var(--bg-surface-2); border-bottom-left-radius: 4px; }
     .msg-time { font-size: 0.66rem; opacity: 0.72; margin-top: 3px; text-align: right; }
-    .chat-input-bar {
-      padding: 10px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      gap: 8px;
-    }
+    .chat-input-bar { padding: 10px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
 
-    /* Modals & Call Overlay */
+    /* Modals */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 8, 15, 0.78);
-      backdrop-filter: blur(8px);
-      z-index: 500;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
+      position: fixed; inset: 0; background: rgba(5, 8, 15, 0.78); backdrop-filter: blur(8px);
+      z-index: 500; display: none; align-items: center; justify-content: center; padding: 18px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      width: 100%; max-width: 450px; background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px;
     }
 
-    /* WebRTC Call Overlay */
+    /* WebRTC Call Overlay (Facebook Messenger Style) */
     .call-overlay {
-      position: fixed;
-      inset: 0;
-      background: #07090f;
-      z-index: 600;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 20px;
-      color: #fff;
+      position: fixed; inset: 0; background: #07090f; z-index: 600;
+      display: none; flex-direction: column; justify-content: space-between; padding: 20px; color: #fff;
     }
     .call-overlay.active { display: flex; }
     .call-stage {
-      position: relative;
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 20px;
-      overflow: hidden;
+      position: relative; flex: 1; display: flex; align-items: center; justify-content: center;
+      border-radius: 20px; overflow: hidden;
       background: radial-gradient(circle at center, #1b2238, #0b0e17);
       margin: 12px 0;
     }
     #remoteVideo {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      width: 100%; height: 100%; object-fit: cover; display: block;
     }
     #localVideo {
-      position: absolute;
-      bottom: 18px;
-      right: 18px;
-      width: 210px;
-      max-width: 34vw;
-      aspect-ratio: 16/9;
-      object-fit: cover;
-      border-radius: 14px;
-      border: 2px solid rgba(255,255,255,0.25);
-      background: #111;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      position: absolute; bottom: 18px; right: 18px; width: 220px; max-width: 34vw;
+      aspect-ratio: 16/9; object-fit: cover; border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.28); background: #111;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6); z-index: 5;
+      transform: scaleX(-1);
     }
+    #localVideo.no-mirror { transform: none; }
     .call-avatar-fallback {
-      position: absolute;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      text-align: center;
+      position: absolute; z-index: 3; display: flex; flex-direction: column;
+      align-items: center; gap: 12px; text-align: center; pointer-events: none;
     }
-    .call-controls {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      padding: 10px;
+    .pulse-ring {
+      animation: pulseRing 1.8s infinite;
     }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      70% { box-shadow: 0 0 0 22px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .peer-media-badges {
+      position: absolute; top: 16px; left: 16px; z-index: 6;
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .media-pill {
+      background: rgba(0,0,0,0.65); backdrop-filter: blur(8px);
+      padding: 6px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .call-controls { display: flex; justify-content: center; gap: 14px; padding: 10px; }
     .call-ctrl-btn {
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: transform 0.15s, background 0.15s;
+      width: 56px; height: 56px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.14); color: #fff; font-size: 1.25rem;
+      display: grid; place-items: center; cursor: pointer; transition: transform 0.15s, background 0.15s;
     }
     .call-ctrl-btn:hover { background: rgba(255,255,255,0.24); transform: scale(1.06); }
     .call-ctrl-btn.off { background: var(--amber); color: #000; }
-    .call-ctrl-btn.hangup { background: var(--accent); width: 64px; border-radius: 99px; }
+    .call-ctrl-btn.active-share { background: var(--blue); color: #fff; }
+    .call-ctrl-btn.hangup { background: var(--accent); width: 72px; border-radius: 99px; }
 
-    /* Toast */
-    .toast-wrap {
-      position: fixed;
-      top: 76px;
-      right: 20px;
-      z-index: 700;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .toast-wrap { position: fixed; top: 76px; right: 20px; z-index: 700; display: flex; flex-direction: column; gap: 8px; }
     .toast {
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 0.87rem;
-      font-weight: 600;
-      box-shadow: var(--shadow);
-      animation: slideIn 0.25s ease;
+      background: var(--bg-surface-2); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      padding: 11px 16px; border-radius: 12px; font-size: 0.87rem; font-weight: 600;
+      box-shadow: var(--shadow); animation: slideIn 0.25s ease; max-width: 340px;
     }
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateX(20px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-
+    @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
     .hidden { display: none !important; }
 
-    /* Responsive */
     @media (max-width: 1150px) {
       .layout { grid-template-columns: 240px minmax(0, 1fr); }
       .right-sidebar { display: none; }
@@ -844,15 +604,14 @@
       <button class="icon-btn" onclick="toggleTheme()" title="Prepnúť režim (Tmavý/Svetlý)">
         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
-      <button class="icon-btn" onclick="openProfileModal()" title="Môj kanál & účet">
+      <button class="icon-btn" onclick="openAuthModal(false)" title="Môj kanál & prepnutie účtu">
         <div id="navAvatar" class="avatar avatar-sm">YT</div>
       </button>
     </div>
   </header>
 
-  <!-- Main 3-Column Facebook Layout -->
+  <!-- Main 3-Column Layout -->
   <div class="layout">
-    <!-- Left Sidebar -->
     <aside class="sidebar left-sidebar">
       <div class="card profile-mini" id="leftProfileCard"></div>
       <div class="card">
@@ -862,21 +621,18 @@
           <button class="menu-item" onclick="switchView('friends')">🤝 Priatelia & Tvorcovia</button>
           <button class="menu-item" onclick="switchView('saved')">🔖 Uložené príspevky</button>
           <button class="menu-item" onclick="switchView('studio')">📊 YT Štúdio & Náhľad</button>
-          <button class="menu-item" onclick="openAuthModal()">🔄 Prepnúť / Nový účet</button>
+          <button class="menu-item" onclick="openAuthModal(false)">🔄 Upraviť / Nový účet</button>
         </div>
       </div>
       <div class="card" style="font-size:0.78rem; color:var(--text-muted); line-height:1.45;">
         <strong style="color:var(--text-main);">☁️ Cloud Sync aktívny</strong><br>
         Broker: <code style="color:var(--accent)">broker.connectmq.com:8084</code><br>
-        Všetky príspevky, chaty aj WebRTC hovory bežia cez šifrované WSS.
+        Príspevky, správy aj okamžité WebRTC hovory (kamera + mikrofón) bežia naživo.
       </div>
     </aside>
 
-    <!-- Center Feed / Views -->
     <main class="main-col">
-      <!-- FEED VIEW -->
       <section id="view-feed" class="main-col">
-        <!-- Stories / Shorts -->
         <div class="card" style="padding:14px;">
           <div class="section-title" style="margin-bottom:10px;">
             <span>⚡ Tvorcovia Príbehy (Stories)</span>
@@ -885,14 +641,13 @@
           <div id="storiesBar" class="stories-bar"></div>
         </div>
 
-        <!-- Create Post -->
         <div class="card">
           <div class="composer-top">
             <div id="composerAvatar" class="avatar">YT</div>
             <textarea id="postText" class="composer-input" placeholder="Čo nové na tvojom YouTube kanáli? Zdieľaj video, hľadaj collab alebo ukáž výsledky..."></textarea>
           </div>
           <div class="composer-extras">
-            <input id="postYtUrl" class="input-sm" type="url" placeholder="🔗 YouTube odkaz (voliteľné, napr. https://youtu.be/...)" />
+            <input id="postYtUrl" class="input-sm" type="url" placeholder="🔗 YouTube odkaz (napr. https://youtu.be/...)" />
             <select id="postTag" class="input-sm">
               <option value="Nové video">🎬 Nové video</option>
               <option value="Hľadám Collab">🤝 Hľadám Collab</option>
@@ -906,7 +661,7 @@
             <button onclick="clearPostImage()" class="btn btn-sm btn-primary" style="position:absolute; top:8px; right:8px;">✕ Odstrániť</button>
           </div>
           <div class="composer-actions">
-            <div class="action-chips">
+            <div>
               <label class="chip-btn">
                 🖼️ Pridať obrázok / Miniatúru
                 <input id="postImgInput" type="file" accept="image/*" hidden onchange="handlePostImage(event)" />
@@ -916,11 +671,9 @@
           </div>
         </div>
 
-        <!-- Posts Container -->
         <div id="feedPosts" class="main-col"></div>
       </section>
 
-      <!-- VIDEOS VIEW -->
       <section id="view-videos" class="main-col hidden">
         <div class="card">
           <h2 style="font-size:1.2rem; margin-bottom:4px;">🎬 YouTube Videá & Shorts od komunity</h2>
@@ -929,7 +682,6 @@
         <div id="videosFeed" class="main-col"></div>
       </section>
 
-      <!-- FRIENDS & CREATORS VIEW -->
       <section id="view-friends" class="main-col hidden">
         <div id="pendingRequestsCard" class="card hidden">
           <div class="section-title">📩 Žiadosti o priateľstvo</div>
@@ -939,7 +691,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <div>
               <h2 style="font-size:1.2rem;">🌐 Tvorcovia v sieti YTManager</h2>
-              <p style="font-size:0.84rem; color:var(--text-muted);">Pridaj si YouTuberov do priateľov a volaj si s nimi súkromne!</p>
+              <p style="font-size:0.84rem; color:var(--text-muted);">Pridaj si YouTuberov do priateľov alebo im hneď zavolaj!</p>
             </div>
             <select id="nicheFilter" class="input-sm" style="width:170px;" onchange="renderCreators()">
               <option value="all">Všetky kategórie</option>
@@ -954,27 +706,21 @@
         </div>
       </section>
 
-      <!-- SAVED POSTS VIEW -->
       <section id="view-saved" class="main-col hidden">
-        <div class="card">
-          <h2 style="font-size:1.2rem;">🔖 Uložené príspevky</h2>
-        </div>
+        <div class="card"><h2 style="font-size:1.2rem;">🔖 Uložené príspevky</h2></div>
         <div id="savedFeed" class="main-col"></div>
       </section>
 
-      <!-- YT STUDIO VIEW -->
       <section id="view-studio" class="main-col hidden">
         <div class="card">
           <h2 style="font-size:1.2rem; margin-bottom:6px;">📊 YTManager Štúdio & Plánovač miniatúr</h2>
-          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:16px;">Otestuj si, ako bude tvoje video vyzerať v YouTube feede skôr, ako ho vydáš, alebo si pozri prehľad svojho účtu.</p>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:16px;">Otestuj si, ako bude tvoje video vyzerať v YouTube feede.</p>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
             <input id="simTitle" class="input-sm" placeholder="Názov pripravovaného videa..." oninput="updateThumbnailPreview()" />
             <input id="simImgUrl" class="input-sm" placeholder="URL obrázka miniatúry (voliteľné)..." oninput="updateThumbnailPreview()" />
           </div>
           <div style="background:var(--bg-surface-2); border-radius:14px; padding:14px; max-width:380px;">
-            <div id="simThumbBox" style="width:100%; aspect-ratio:16/9; border-radius:10px; background:linear-gradient(135deg,#ff2e4c,#1e293b); display:grid; place-items:center; color:#fff; font-weight:700; overflow:hidden; margin-bottom:10px;">
-              Náhľad miniatúry 16:9
-            </div>
+            <div id="simThumbBox" style="width:100%; aspect-ratio:16/9; border-radius:10px; background:linear-gradient(135deg,#ff2e4c,#1e293b); display:grid; place-items:center; color:#fff; font-weight:700; overflow:hidden; margin-bottom:10px;">Náhľad miniatúry 16:9</div>
             <div id="simTitleOut" style="font-weight:700; font-size:0.98rem;">Tvoj pútavý názov videa sa zobrazí tu...</div>
             <div id="simChannelOut" style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Tvoj Kanál • 0 zhliadnutí • Práve teraz</div>
           </div>
@@ -982,18 +728,17 @@
       </section>
     </main>
 
-    <!-- Right Sidebar (Friends, Online, Quick Call) -->
     <aside class="sidebar right-sidebar">
       <div class="card">
         <div class="section-title">
-          <span>🟢 Priatelia & Súkromné hovory</span>
+          <span>🟢 Priatelia & Hovory</span>
           <span id="onlineFriendsCount" style="color:var(--green);">0 online</span>
         </div>
         <div id="friendsSidebarList" style="display:flex; flex-direction:column; gap:4px;"></div>
       </div>
 
       <div class="card">
-        <div class="section-title"><span>🔥 Aktívni tvorcovia v cloude</span></div>
+        <div class="section-title"><span>🔥 Tvorcovia v cloude</span></div>
         <div id="activeCreatorsMini" style="display:flex; flex-direction:column; gap:6px;"></div>
       </div>
     </aside>
@@ -1002,14 +747,14 @@
   <!-- Messenger Floating Chat Dock -->
   <div id="chatDock" class="chat-dock"></div>
 
-  <!-- Auth / Onboarding Modal -->
+  <!-- Auth / Account Modal -->
   <div id="authModal" class="modal-backdrop">
     <div class="modal-card">
       <div style="display:flex; align-items:center; gap:10px;">
         <div class="brand-icon">▶</div>
         <div>
-          <h2 style="font-size:1.25rem;">Vitaj v YTManager</h2>
-          <p style="font-size:0.82rem; color:var(--text-muted);">Prihlás sa alebo si vytvor kanál v cloude</p>
+          <h2 style="font-size:1.25rem;">YTManager Kanál</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted);">Prihlás sa, uprav kanál alebo vytvor nový testovací účet</p>
         </div>
       </div>
       <input id="authName" class="input-sm" placeholder="Názov YouTube kanála (napr. PeterTech SK)" />
@@ -1022,15 +767,15 @@
           <option value="Hudba">🎵 Hudba</option>
           <option value="Vzdelávanie">📚 Vzdelávanie</option>
         </select>
-        <input id="authSubs" class="input-sm" type="number" min="0" placeholder="Počet odberateľov" value="1250" />
+        <input id="authSubs" class="input-sm" type="number" min="0" placeholder="Odberatelia" value="1250" />
       </div>
       <textarea id="authBio" class="input-sm" rows="2" placeholder="Krátke bio o tvojom kanáli..."></textarea>
-      <div style="font-size:0.74rem; color:var(--text-muted); background:var(--bg-surface-2); padding:8px 10px; border-radius:8px;">
-        ℹ️ Údaje sa synchronizujú cez verejný testovací MQTT broker <code>wss://broker.connectmq.com:8084/mqtt</code>. Nepoužívaj citlivé heslá.
-      </div>
-      <div style="display:flex; gap:10px; justify-content:flex-end;">
-        <button id="authCancelBtn" class="btn btn-secondary hidden" onclick="closeModal('authModal')">Zavrieť</button>
-        <button class="btn btn-primary" onclick="saveProfileAndLogin()">Vstúpiť do YTManager</button>
+      <div style="display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap;">
+        <button id="authNewAccountBtn" class="btn btn-secondary btn-sm hidden" onclick="saveProfileAndLogin(true)">+ Vytvoriť ako nový účet</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button id="authCancelBtn" class="btn btn-secondary hidden" onclick="closeModal('authModal')">Zavrieť</button>
+          <button class="btn btn-primary" onclick="saveProfileAndLogin(false)">Uložiť & Vstúpiť</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1052,51 +797,51 @@
     </div>
   </div>
 
-  <!-- Incoming Call Modal -->
+  <!-- Incoming Call Modal (Facebook Messenger Style) -->
   <div id="incomingCallModal" class="modal-backdrop">
     <div class="modal-card" style="text-align:center; align-items:center;">
-      <div id="callerAvatar" class="avatar avatar-lg">?</div>
+      <div id="callerAvatar" class="avatar avatar-lg pulse-ring">?</div>
       <div>
-        <div style="font-size:0.8rem; color:var(--green); font-weight:700; text-transform:uppercase;">Prichádzajúci súkromný hovor</div>
+        <div style="font-size:0.8rem; color:var(--green); font-weight:700; text-transform:uppercase;">Prichádzajúci hovor</div>
         <h2 id="callerName" style="margin-top:4px;">Tvorca</h2>
         <p id="callerTypeText" style="font-size:0.86rem; color:var(--text-muted);">Videohovor cez YTManager</p>
       </div>
-      <div style="display:flex; gap:12px; width:100%; justify-content:center; margin-top:8px;">
+      <div style="display:flex; gap:10px; width:100%; justify-content:center; flex-wrap:wrap; margin-top:8px;">
         <button class="btn btn-primary" onclick="rejectIncomingCall()">✕ Odmietnuť</button>
-        <button class="btn btn-green" onclick="acceptIncomingCall(true)">📹 Prijať Video</button>
+        <button id="btnAcceptMain" class="btn btn-green" onclick="acceptIncomingCall(true)">📹 Prijať Video + Mikrofón</button>
         <button class="btn btn-blue" onclick="acceptIncomingCall(false)">📞 Len Hlas</button>
       </div>
     </div>
   </div>
 
   <!-- Active WebRTC Call Overlay -->
-  <div id="callOverlay" class="call-overlay">
+  <div id="callOverlay" class="call-overlay" onclick="ensureRemoteAudioPlay()">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <div>
         <div id="activeCallPeer" style="font-weight:800; font-size:1.1rem;">Hovor...</div>
-        <div id="activeCallStatus" style="font-size:0.84rem; color:#94a3b8;">Pripájam WebRTC...</div>
+        <div id="activeCallStatus" style="font-size:0.84rem; color:#94a3b8;">Pripájam...</div>
       </div>
       <div id="callTimer" style="font-variant-numeric:tabular-nums; font-weight:700; background:rgba(255,255,255,0.1); padding:6px 14px; border-radius:99px;">00:00</div>
     </div>
 
     <div class="call-stage">
+      <div id="peerMediaBadges" class="peer-media-badges"></div>
       <div id="callFallbackAvatar" class="call-avatar-fallback">
-        <div id="callRemoteAvatar" class="avatar avatar-lg" style="width:96px; height:96px; font-size:2.2rem;">YT</div>
-        <div id="callFallbackName" style="font-weight:700; font-size:1.2rem;">Čakám na obraz priateľa...</div>
+        <div id="callRemoteAvatar" class="avatar avatar-lg pulse-ring" style="width:96px; height:96px; font-size:2.2rem;">YT</div>
+        <div id="callFallbackName" style="font-weight:700; font-size:1.2rem;">Pripájam priateľa...</div>
       </div>
       <video id="remoteVideo" autoplay playsinline></video>
       <video id="localVideo" autoplay playsinline muted></video>
     </div>
 
     <div class="call-controls">
-      <button id="btnMuteMic" class="call-ctrl-btn" onclick="toggleMic()" title="Mikrofón">🎙️</button>
-      <button id="btnToggleCam" class="call-ctrl-btn" onclick="toggleCam()" title="Kamera">📹</button>
-      <button id="btnScreenShare" class="call-ctrl-btn" onclick="toggleScreenShare()" title="Zdieľať obrazovku">🖥️</button>
-      <button class="call-ctrl-btn hangup" onclick="endActiveCall(true)" title="Ukončiť hovor">📞</button>
+      <button id="btnMuteMic" class="call-ctrl-btn" onclick="event.stopPropagation(); toggleMic()" title="Zapnúť/vypnúť mikrofón">🎙️</button>
+      <button id="btnToggleCam" class="call-ctrl-btn" onclick="event.stopPropagation(); toggleCam()" title="Zapnúť/vypnúť kameru">📹</button>
+      <button id="btnScreenShare" class="call-ctrl-btn" onclick="event.stopPropagation(); toggleScreenShare()" title="Zdieľať obrazovku">🖥️</button>
+      <button class="call-ctrl-btn hangup" onclick="event.stopPropagation(); endActiveCall(true)" title="Ukončiť hovor">📞</button>
     </div>
   </div>
 
-  <!-- Toasts -->
   <div id="toastWrap" class="toast-wrap"></div>
 
   <script>
@@ -1106,15 +851,18 @@
     const BROKER_URL = 'wss://broker.connectmq.com:8084/mqtt';
     const TOPIC_PREFIX = 'ytmanager/v1';
 
-    // =========================================================================
-    // APLIKAČNÝ STAV
-    // =========================================================================
     let mqttClient = null;
     let mqttConnected = false;
     let currentView = 'feed';
     let composerImageData = null;
 
-    let currentUser = JSON.parse(localStorage.getItem('ytm_current_user') || 'null');
+    // SessionStorage umožňuje testovať 2 rôzne účty v 2 kartách naraz!
+    let currentUser = JSON.parse(
+      sessionStorage.getItem('ytm_session_user') ||
+      localStorage.getItem('ytm_current_user') ||
+      'null'
+    );
+
     const state = {
       users: JSON.parse(localStorage.getItem('ytm_users') || '{}'),
       presence: {},
@@ -1128,27 +876,32 @@
       openChats: []
     };
 
-    // WebRTC stav
-    let rtc = {
+    // WebRTC stav hovoru
+    const rtc = {
       pc: null,
       localStream: null,
+      remoteStream: null,
       screenStream: null,
       peerId: null,
       callId: null,
       isVideo: true,
       micMuted: false,
       camOff: false,
+      peerMedia: { micMuted: false, camOff: false },
       timerInterval: null,
       seconds: 0,
       pendingOffer: null,
       pendingCandidates: {},
-      ringtoneInterval: null
+      ringtoneInterval: null,
+      disconnectGraceTimer: null
     };
 
     const RTC_CONFIG = {
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' }
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' }
       ]
     };
 
@@ -1194,7 +947,7 @@
       el.className = 'toast';
       el.textContent = msg;
       wrap.appendChild(el);
-      setTimeout(() => el.remove(), 3800);
+      setTimeout(() => el.remove(), 4200);
     }
 
     function saveLocalCache() {
@@ -1207,11 +960,11 @@
         localStorage.setItem('ytm_friends', JSON.stringify(state.friends));
         localStorage.setItem('ytm_messages', JSON.stringify(state.messages));
         localStorage.setItem('ytm_saved', JSON.stringify(state.savedPosts));
-      } catch (e) { /* ignore quota errors */ }
+      } catch (e) {}
     }
 
     // =========================================================================
-    // INICIALIZÁCIA A MQTT CLOUD ENGINE
+    // MQTT CLOUD ENGINE
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       const savedTheme = localStorage.getItem('ytm_theme') || 'dark';
@@ -1220,6 +973,7 @@
       if (!currentUser) {
         openAuthModal(true);
       } else {
+        sessionStorage.setItem('ytm_session_user', JSON.stringify(currentUser));
         state.users[currentUser.id] = currentUser;
         renderAll();
       }
@@ -1237,8 +991,8 @@
         clientId,
         clean: true,
         connectTimeout: 8000,
-        reconnectPeriod: 3000,
-        keepalive: 25
+        reconnectPeriod: 2500,
+        keepalive: 20
       };
 
       if (currentUser) {
@@ -1256,6 +1010,7 @@
         mqttConnected = true;
         setCloudStatus('online');
         subscribeCoreTopics();
+        subscribeDmPairs();
 
         if (currentUser) {
           publishCloud(`${TOPIC_PREFIX}/users/${currentUser.id}`, currentUser, true);
@@ -1272,8 +1027,7 @@
       mqttClient.on('error', () => setCloudStatus('offline'));
 
       mqttClient.on('message', (topic, payloadBuf) => {
-        const raw = payloadBuf.toString();
-        handleIncomingMqttMessage(topic, raw);
+        handleIncomingMqttMessage(topic, payloadBuf.toString());
       });
     }
 
@@ -1312,9 +1066,10 @@
     }
 
     function publishCloud(topic, data, retain = false) {
-      if (!mqttClient || !mqttConnected) return;
+      if (!mqttClient || !mqttConnected) return false;
       const payload = data === null ? '' : JSON.stringify(data);
       mqttClient.publish(topic, payload, { qos: 1, retain });
+      return true;
     }
 
     function handleIncomingMqttMessage(topic, raw) {
@@ -1322,7 +1077,6 @@
       const parts = rel.split('/');
       const domain = parts[0];
 
-      // Empty retained message = deleted record
       if (!raw) {
         if (domain === 'posts' && parts[1]) {
           delete state.posts[parts[1]];
@@ -1347,9 +1101,7 @@
         if (!state.reactions[parts[1]]) state.reactions[parts[1]] = {};
         state.reactions[parts[1]][parts[2]] = data;
       } else if (domain === 'stories' && parts[1]) {
-        if (Date.now() - data.createdAt < 86400000) {
-          state.stories[parts[1]] = data;
-        }
+        if (Date.now() - data.createdAt < 86400000) state.stories[parts[1]] = data;
       } else if (domain === 'friends' && currentUser && parts[1] === currentUser.id) {
         const peerId = parts[2];
         const prev = state.friends[peerId];
@@ -1383,6 +1135,7 @@
     // =========================================================================
     function openAuthModal(required = false) {
       document.getElementById('authCancelBtn').classList.toggle('hidden', required || !currentUser);
+      document.getElementById('authNewAccountBtn').classList.toggle('hidden', !currentUser);
       if (currentUser) {
         document.getElementById('authName').value = currentUser.name;
         document.getElementById('authHandle').value = currentUser.handle;
@@ -1393,18 +1146,18 @@
       document.getElementById('authModal').classList.add('open');
     }
 
-    function openProfileModal() { openAuthModal(false); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    function saveProfileAndLogin() {
+    function saveProfileAndLogin(forceNew = false) {
       const name = document.getElementById('authName').value.trim();
       let handle = document.getElementById('authHandle').value.trim();
       if (!name) return showToast('Zadaj názov svojho YouTube kanála!');
       if (!handle) handle = '@' + name.toLowerCase().replace(/[^a-z0-9]/g, '');
       if (!handle.startsWith('@')) handle = '@' + handle;
 
+      const userId = (currentUser && !forceNew) ? currentUser.id : 'u_' + uid();
       const user = {
-        id: currentUser ? currentUser.id : 'u_' + uid(),
+        id: userId,
         name,
         handle,
         niche: document.getElementById('authNiche').value,
@@ -1413,14 +1166,20 @@
         updatedAt: Date.now()
       };
 
+      if (forceNew) {
+        state.friends = {};
+        state.openChats = [];
+      }
+
       currentUser = user;
+      sessionStorage.setItem('ytm_session_user', JSON.stringify(user));
       localStorage.setItem('ytm_current_user', JSON.stringify(user));
       state.users[user.id] = user;
       saveLocalCache();
       closeModal('authModal');
       connectMQTT();
       renderAll();
-      showToast(`Vitaj, ${user.name}! Kanál je pripojený do cloudu.`);
+      showToast(`Vitaj, ${user.name}! Kanál je online v cloude.`);
     }
 
     // =========================================================================
@@ -1534,13 +1293,8 @@
 
     function toggleSavePost(postId) {
       const idx = state.savedPosts.indexOf(postId);
-      if (idx === -1) {
-        state.savedPosts.push(postId);
-        showToast('🔖 Príspevok uložený');
-      } else {
-        state.savedPosts.splice(idx, 1);
-        showToast('Odstránené z uložených');
-      }
+      if (idx === -1) { state.savedPosts.push(postId); showToast('🔖 Príspevok uložený'); }
+      else { state.savedPosts.splice(idx, 1); showToast('Odstránené z uložených'); }
       saveLocalCache();
       renderAll();
     }
@@ -1568,7 +1322,7 @@
     }
 
     // =========================================================================
-    // PRIATELIA & SÚKROMNÝ CHAT (MESSENGER)
+    // PRIATELIA & CHAT
     // =========================================================================
     function sendFriendRequest(peerId) {
       if (!currentUser || peerId === currentUser.id) return;
@@ -1643,28 +1397,35 @@
     }
 
     // =========================================================================
-    // SÚKROMNÉ HOVORY (WebRTC cez MQTT Signaling)
+    // SÚKROMNÉ HOVORY (FACEBOOK MESSENGER STYLE WebRTC + MQTT)
     // =========================================================================
-    function playRingtone() {
+    function playTone(type) {
       stopRingtone();
-      const beep = () => {
+      const playBeep = () => {
         try {
           const ctx = new (window.AudioContext || window.webkitAudioContext)();
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(520, ctx.currentTime);
-          osc.frequency.setValueAtTime(660, ctx.currentTime + 0.18);
-          gain.gain.setValueAtTime(0.08, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.46);
+          if (type === 'incoming') {
+            osc.frequency.setValueAtTime(523, ctx.currentTime);
+            osc.frequency.setValueAtTime(659, ctx.currentTime + 0.16);
+            gain.gain.setValueAtTime(0.09, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + 0.46);
+          } else {
+            // Jemný tón vyzváňania pre volajúceho
+            osc.frequency.setValueAtTime(425, ctx.currentTime);
+            gain.gain.setValueAtTime(0.05, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + 0.82);
+          }
         } catch (e) {}
       };
-      beep();
-      rtc.ringtoneInterval = setInterval(beep, 1800);
+      playBeep();
+      rtc.ringtoneInterval = setInterval(playBeep, type === 'incoming' ? 1700 : 2800);
     }
 
     function stopRingtone() {
@@ -1674,32 +1435,60 @@
       }
     }
 
+    async function acquireMediaStream(wantVideo) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('⚠️ Prehliadač blokuje kameru/mikrofón (otvor cez localhost alebo HTTPS). Pokračujem v režime počúvania.');
+        return { stream: null, hasAudio: false, hasVideo: false };
+      }
+
+      const audioConstraints = {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+      };
+
+      if (wantVideo) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: audioConstraints,
+            video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }
+          });
+          return { stream, hasAudio: true, hasVideo: true };
+        } catch (e1) {
+          console.warn('Video+Audio zlyhalo, skúšam len audio:', e1);
+          showToast('📷 Kamera je nedostupná alebo obsadená — spúšťam mikrofón.');
+        }
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false });
+        return { stream, hasAudio: true, hasVideo: false };
+      } catch (e2) {
+        console.warn('Audio zlyhalo, prepínam do recvonly režimu:', e2);
+        showToast('🎙️ Mikrofón nedostupný — pripájam sa aspoň pre príjem zvuku a obrazu.');
+        return { stream: null, hasAudio: false, hasVideo: false };
+      }
+    }
+
     async function startCall(peerId, isVideo = true) {
       if (!currentUser || peerId === currentUser.id) return;
-      if (!mqttConnected) return showToast('Pre hovor musí byť aktívne pripojenie ku cloudu!');
+      if (!mqttConnected) return showToast('Nie si pripojený ku cloudu!');
       if (rtc.pc) return showToast('Už prebieha iný hovor!');
 
       rtc.peerId = peerId;
       rtc.callId = 'call_' + uid();
-      rtc.isVideo = isVideo;
 
-      try {
-        rtc.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
-      } catch (err) {
-        if (isVideo) {
-          try {
-            rtc.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-            rtc.isVideo = false;
-            showToast('Kamera nedostupná, prepínam na hlasový hovor.');
-          } catch (e2) {
-            return showToast('Nepodarilo sa získať prístup k mikrofónu/kamere.');
-          }
-        } else {
-          return showToast('Nepodarilo sa získať prístup k mikrofónu.');
-        }
-      }
+      const media = await acquireMediaStream(isVideo);
+      rtc.localStream = media.stream;
+      rtc.isVideo = media.hasVideo;
+      rtc.micMuted = !media.hasAudio;
+      rtc.camOff = !media.hasVideo;
+      rtc.peerMedia = { micMuted: false, camOff: !isVideo };
 
-      openCallUI(peerId, 'Vyzváňam...');
+      openCallUI(peerId, 'Volám...');
+      updateLocalMediaUI();
+      playTone('outgoing');
+
       setupPeerConnection(peerId, rtc.callId);
 
       const offer = await rtc.pc.createOffer();
@@ -1710,23 +1499,41 @@
         callId: rtc.callId,
         from: currentUser.id,
         fromName: currentUser.name,
-        isVideo: rtc.isVideo,
-        sdp: offer
+        isVideo,
+        sdp: rtc.pc.localDescription,
+        ts: Date.now()
       }, false);
     }
 
     function setupPeerConnection(peerId, callId) {
       rtc.pc = new RTCPeerConnection(RTC_CONFIG);
+      rtc.remoteStream = new MediaStream();
 
-      if (rtc.localStream) {
+      const remoteVid = document.getElementById('remoteVideo');
+      remoteVid.srcObject = rtc.remoteStream;
+      remoteVid.muted = false;
+      remoteVid.volume = 1.0;
+
+      if (rtc.localStream && rtc.localStream.getTracks().length > 0) {
         rtc.localStream.getTracks().forEach(t => rtc.pc.addTrack(t, rtc.localStream));
-        document.getElementById('localVideo').srcObject = rtc.localStream;
       }
 
+      // Zabezpečí, že aj bez vlastného mikrofónu/kamery vždy prijímame audio+video od priateľa
+      const hasAudioSender = rtc.pc.getSenders().some(s => s.track && s.track.kind === 'audio');
+      const hasVideoSender = rtc.pc.getSenders().some(s => s.track && s.track.kind === 'video');
+      if (!hasAudioSender) rtc.pc.addTransceiver('audio', { direction: 'recvonly' });
+      if (!hasVideoSender) rtc.pc.addTransceiver('video', { direction: 'recvonly' });
+
       rtc.pc.ontrack = (event) => {
-        const remoteVid = document.getElementById('remoteVideo');
-        remoteVid.srcObject = event.streams[0];
-        document.getElementById('callFallbackAvatar').classList.add('hidden');
+        if (!rtc.remoteStream.getTracks().some(t => t.id === event.track.id)) {
+          rtc.remoteStream.addTrack(event.track);
+        }
+        remoteVid.srcObject = rtc.remoteStream;
+        ensureRemoteAudioPlay();
+        refreshRemoteVideoVisibility();
+
+        event.track.onunmute = () => refreshRemoteVideoVisibility();
+        event.track.onended = () => refreshRemoteVideoVisibility();
       };
 
       rtc.pc.onicecandidate = (event) => {
@@ -1735,57 +1542,164 @@
             type: 'ice-candidate',
             callId,
             from: currentUser.id,
-            candidate: event.candidate
+            candidate: event.candidate,
+            ts: Date.now()
           }, false);
         }
       };
 
-      rtc.pc.onconnectionstatechange = () => {
+      const checkConnected = () => {
         if (!rtc.pc) return;
-        const st = rtc.pc.connectionState;
-        if (st === 'connected') {
-          document.getElementById('activeCallStatus').textContent = '🔒 Súkromné spojenie aktívne';
+        const conn = rtc.pc.connectionState;
+        const ice = rtc.pc.iceConnectionState;
+
+        if (conn === 'connected' || ice === 'connected' || ice === 'completed') {
+          clearTimeout(rtc.disconnectGraceTimer);
+          stopRingtone();
+          document.getElementById('activeCallStatus').textContent = '🔒 Pripojené naživo';
           startCallTimer();
-        } else if (st === 'disconnected' || st === 'failed' || st === 'closed') {
+          ensureRemoteAudioPlay();
+        } else if (conn === 'disconnected' || ice === 'disconnected') {
+          document.getElementById('activeCallStatus').textContent = '⚠️ Obnovujem spojenie...';
+          clearTimeout(rtc.disconnectGraceTimer);
+          rtc.disconnectGraceTimer = setTimeout(() => {
+            if (rtc.pc && (rtc.pc.connectionState === 'disconnected' || rtc.pc.connectionState === 'failed')) {
+              endActiveCall(false);
+            }
+          }, 8000);
+        } else if (conn === 'failed' || ice === 'failed') {
+          showToast('❌ Spojenie zlyhalo (sieť / NAT).');
           endActiveCall(false);
         }
       };
+
+      rtc.pc.onconnectionstatechange = checkConnected;
+      rtc.pc.oniceconnectionstatechange = checkConnected;
+    }
+
+    function ensureRemoteAudioPlay() {
+      const rv = document.getElementById('remoteVideo');
+      if (rv && rv.srcObject && rv.paused) {
+        rv.play().catch(() => {});
+      }
+    }
+
+    function refreshRemoteVideoVisibility() {
+      if (!rtc.remoteStream) return;
+      const hasLiveVideo = rtc.remoteStream.getVideoTracks().some(t => t.readyState === 'live');
+      const showAvatar = !hasLiveVideo || rtc.peerMedia.camOff;
+      document.getElementById('callFallbackAvatar').classList.toggle('hidden', !showAvatar);
+      renderPeerMediaBadges();
+    }
+
+    function renderPeerMediaBadges() {
+      const wrap = document.getElementById('peerMediaBadges');
+      const badges = [];
+      if (rtc.peerMedia.micMuted) badges.push(`<span class="media-pill">🔇 Priateľ má vypnutý mikrofón</span>`);
+      if (rtc.peerMedia.camOff) badges.push(`<span class="media-pill">📷 Priateľ má vypnutú kameru</span>`);
+      wrap.innerHTML = badges.join('');
+    }
+
+    function updateLocalMediaUI() {
+      const lv = document.getElementById('localVideo');
+      const hasCam = rtc.localStream && rtc.localStream.getVideoTracks().length > 0 && !rtc.camOff;
+      if (hasCam || rtc.screenStream) {
+        lv.srcObject = rtc.screenStream || rtc.localStream;
+        lv.classList.remove('hidden');
+      } else {
+        lv.classList.add('hidden');
+      }
+      lv.classList.toggle('no-mirror', Boolean(rtc.screenStream));
+      document.getElementById('btnMuteMic').classList.toggle('off', rtc.micMuted);
+      document.getElementById('btnToggleCam').classList.toggle('off', rtc.camOff);
+    }
+
+    function broadcastMediaState() {
+      if (!rtc.peerId || !rtc.callId) return;
+      publishCloud(`${TOPIC_PREFIX}/rtc/${rtc.peerId}/${rtc.callId}`, {
+        type: 'media-state',
+        callId: rtc.callId,
+        from: currentUser.id,
+        micMuted: rtc.micMuted,
+        camOff: rtc.camOff,
+        ts: Date.now()
+      }, false);
     }
 
     async function handleRtcSignal(msg) {
+      if (msg.ts && Date.now() - msg.ts > 45000) return;
+
       if (msg.type === 'call-offer') {
         if (rtc.pc || rtc.pendingOffer) {
-          publishCloud(`${TOPIC_PREFIX}/rtc/${msg.from}/${msg.callId}`, { type: 'call-reject', callId: msg.callId, from: currentUser.id }, false);
+          publishCloud(`${TOPIC_PREFIX}/rtc/${msg.from}/${msg.callId}`, {
+            type: 'call-reject', callId: msg.callId, from: currentUser.id, ts: Date.now()
+          }, false);
           return;
         }
         rtc.pendingOffer = msg;
+        publishCloud(`${TOPIC_PREFIX}/rtc/${msg.from}/${msg.callId}`, {
+          type: 'call-ringing', callId: msg.callId, from: currentUser.id, ts: Date.now()
+        }, false);
+
         document.getElementById('callerName').textContent = msg.fromName || 'Tvorca';
         document.getElementById('callerAvatar').textContent = getInitials(msg.fromName);
-        document.getElementById('callerTypeText').textContent = msg.isVideo ? 'Prichádzajúci videohovor' : 'Prichádzajúci hlasový hovor';
+        document.getElementById('callerTypeText').textContent = msg.isVideo
+          ? '📹 Prichádzajúci videohovor'
+          : '📞 Prichádzajúci hlasový hovor';
+        document.getElementById('btnAcceptMain').textContent = msg.isVideo
+          ? '📹 Prijať Video + Mikrofón'
+          : '📞 Prijať Hovor';
+        document.getElementById('btnAcceptMain').onclick = () => acceptIncomingCall(msg.isVideo);
         document.getElementById('incomingCallModal').classList.add('open');
-        playRingtone();
-      } else if (msg.type === 'call-answer' && rtc.pc && msg.callId === rtc.callId) {
+        playTone('incoming');
+      }
+      else if (msg.type === 'call-ringing' && rtc.callId === msg.callId) {
+        document.getElementById('activeCallStatus').textContent = '🔔 Zvoní u priateľa...';
+      }
+      else if (msg.type === 'call-answer' && rtc.pc && msg.callId === rtc.callId) {
+        stopRingtone();
         await rtc.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-        flushCandidates(msg.callId);
-        document.getElementById('activeCallStatus').textContent = 'Pripájam médiá...';
-      } else if (msg.type === 'ice-candidate') {
+        await flushCandidates(msg.callId);
+        rtc.peerMedia.camOff = !msg.isVideo;
+        refreshRemoteVideoVisibility();
+        broadcastMediaState();
+        document.getElementById('activeCallStatus').textContent = '⚡ Spájam obraz a zvuk...';
+      }
+      else if (msg.type === 'ice-candidate') {
         if (rtc.pc && rtc.pc.remoteDescription && msg.callId === rtc.callId) {
           try { await rtc.pc.addIceCandidate(new RTCIceCandidate(msg.candidate)); } catch (e) {}
         } else {
           if (!rtc.pendingCandidates[msg.callId]) rtc.pendingCandidates[msg.callId] = [];
           rtc.pendingCandidates[msg.callId].push(msg.candidate);
         }
-      } else if (msg.type === 'call-reject' && msg.callId === rtc.callId) {
+      }
+      else if (msg.type === 'media-state' && msg.callId === rtc.callId) {
+        rtc.peerMedia = { micMuted: msg.micMuted, camOff: msg.camOff };
+        refreshRemoteVideoVisibility();
+      }
+      else if (msg.type === 'renegotiate-offer' && rtc.pc && msg.callId === rtc.callId) {
+        await rtc.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        const ans = await rtc.pc.createAnswer();
+        await rtc.pc.setLocalDescription(ans);
+        publishCloud(`${TOPIC_PREFIX}/rtc/${msg.from}/${msg.callId}`, {
+          type: 'renegotiate-answer', callId: msg.callId, from: currentUser.id, sdp: rtc.pc.localDescription, ts: Date.now()
+        }, false);
+      }
+      else if (msg.type === 'renegotiate-answer' && rtc.pc && msg.callId === rtc.callId) {
+        await rtc.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+      }
+      else if (msg.type === 'call-reject' && msg.callId === rtc.callId) {
         showToast('📵 Hovor bol odmietnutý.');
         endActiveCall(false);
-      } else if (msg.type === 'call-end') {
+      }
+      else if (msg.type === 'call-end') {
         if (rtc.pendingOffer && rtc.pendingOffer.callId === msg.callId) {
           stopRingtone();
           rtc.pendingOffer = null;
           closeModal('incomingCallModal');
         }
         if (rtc.callId === msg.callId) {
-          showToast('📞 Druhá strana ukončila hovor.');
+          showToast('📞 Hovor bol ukončený.');
           endActiveCall(false);
         }
       }
@@ -1808,20 +1722,16 @@
 
       rtc.peerId = offerMsg.from;
       rtc.callId = offerMsg.callId;
-      rtc.isVideo = withVideo;
 
-      try {
-        rtc.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
-      } catch (e) {
-        try {
-          rtc.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-          rtc.isVideo = false;
-        } catch (e2) {
-          return rejectIncomingCall();
-        }
-      }
+      const media = await acquireMediaStream(withVideo);
+      rtc.localStream = media.stream;
+      rtc.isVideo = media.hasVideo;
+      rtc.micMuted = !media.hasAudio;
+      rtc.camOff = !media.hasVideo;
+      rtc.peerMedia = { micMuted: false, camOff: !offerMsg.isVideo };
 
-      openCallUI(offerMsg.from, 'Spájam hovor...');
+      openCallUI(offerMsg.from, '⚡ Pripájam hovor...');
+      updateLocalMediaUI();
       setupPeerConnection(offerMsg.from, offerMsg.callId);
 
       await rtc.pc.setRemoteDescription(new RTCSessionDescription(offerMsg.sdp));
@@ -1834,8 +1744,13 @@
         type: 'call-answer',
         callId: offerMsg.callId,
         from: currentUser.id,
-        sdp: answer
+        isVideo: rtc.isVideo,
+        sdp: rtc.pc.localDescription,
+        ts: Date.now()
       }, false);
+
+      broadcastMediaState();
+      refreshRemoteVideoVisibility();
     }
 
     function rejectIncomingCall() {
@@ -1843,9 +1758,7 @@
       closeModal('incomingCallModal');
       if (rtc.pendingOffer) {
         publishCloud(`${TOPIC_PREFIX}/rtc/${rtc.pendingOffer.from}/${rtc.pendingOffer.callId}`, {
-          type: 'call-reject',
-          callId: rtc.pendingOffer.callId,
-          from: currentUser.id
+          type: 'call-reject', callId: rtc.pendingOffer.callId, from: currentUser.id, ts: Date.now()
         }, false);
         rtc.pendingOffer = null;
       }
@@ -1858,6 +1771,7 @@
       document.getElementById('callRemoteAvatar').textContent = getInitials(peerName);
       document.getElementById('callFallbackName').textContent = peerName;
       document.getElementById('callFallbackAvatar').classList.remove('hidden');
+      document.getElementById('peerMediaBadges').innerHTML = '';
       document.getElementById('callTimer').textContent = '00:00';
       document.getElementById('callOverlay').classList.add('active');
     }
@@ -1873,18 +1787,63 @@
       }, 1000);
     }
 
-    function toggleMic() {
-      if (!rtc.localStream) return;
-      rtc.micMuted = !rtc.micMuted;
-      rtc.localStream.getAudioTracks().forEach(t => t.enabled = !rtc.micMuted);
-      document.getElementById('btnMuteMic').classList.toggle('off', rtc.micMuted);
+    async function toggleMic() {
+      if (!rtc.pc) return;
+      if (!rtc.localStream || rtc.localStream.getAudioTracks().length === 0) {
+        const media = await acquireMediaStream(false);
+        if (!media.hasAudio) return;
+        if (!rtc.localStream) rtc.localStream = media.stream;
+        else media.stream.getAudioTracks().forEach(t => rtc.localStream.addTrack(t));
+        const audioTrack = rtc.localStream.getAudioTracks()[0];
+        const sender = rtc.pc.getSenders().find(s => s.track && s.track.kind === 'audio') ||
+                       rtc.pc.getTransceivers().find(tr => tr.receiver.track.kind === 'audio')?.sender;
+        if (sender) await sender.replaceTrack(audioTrack);
+        rtc.micMuted = false;
+      } else {
+        rtc.micMuted = !rtc.micMuted;
+        rtc.localStream.getAudioTracks().forEach(t => t.enabled = !rtc.micMuted);
+      }
+      updateLocalMediaUI();
+      broadcastMediaState();
     }
 
-    function toggleCam() {
-      if (!rtc.localStream) return;
-      rtc.camOff = !rtc.camOff;
-      rtc.localStream.getVideoTracks().forEach(t => t.enabled = !rtc.camOff);
-      document.getElementById('btnToggleCam').classList.toggle('off', rtc.camOff);
+    async function toggleCam() {
+      if (!rtc.pc) return;
+      const vidTracks = rtc.localStream ? rtc.localStream.getVideoTracks() : [];
+
+      if (vidTracks.length === 0) {
+        // Zapnutie kamery uprostred hlasového hovoru (renegociácia)
+        try {
+          const camStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }
+          });
+          const camTrack = camStream.getVideoTracks()[0];
+          if (!rtc.localStream) rtc.localStream = new MediaStream();
+          rtc.localStream.addTrack(camTrack);
+
+          const videoTransceiver = rtc.pc.getTransceivers().find(tr => tr.receiver.track.kind === 'video');
+          if (videoTransceiver) {
+            videoTransceiver.direction = 'sendrecv';
+            await videoTransceiver.sender.replaceTrack(camTrack);
+          } else {
+            rtc.pc.addTrack(camTrack, rtc.localStream);
+          }
+
+          const offer = await rtc.pc.createOffer();
+          await rtc.pc.setLocalDescription(offer);
+          publishCloud(`${TOPIC_PREFIX}/rtc/${rtc.peerId}/${rtc.callId}`, {
+            type: 'renegotiate-offer', callId: rtc.callId, from: currentUser.id, sdp: rtc.pc.localDescription, ts: Date.now()
+          }, false);
+          rtc.camOff = false;
+        } catch (e) {
+          return showToast('📷 Kameru sa nepodarilo zapnúť.');
+        }
+      } else {
+        rtc.camOff = !rtc.camOff;
+        vidTracks.forEach(t => t.enabled = !rtc.camOff);
+      }
+      updateLocalMediaUI();
+      broadcastMediaState();
     }
 
     async function toggleScreenShare() {
@@ -1893,10 +1852,24 @@
         if (!rtc.screenStream) {
           rtc.screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
           const screenTrack = rtc.screenStream.getVideoTracks()[0];
-          const sender = rtc.pc.getSenders().find(s => s.track && s.track.kind === 'video');
-          if (sender) sender.replaceTrack(screenTrack);
+          const videoTransceiver = rtc.pc.getTransceivers().find(tr => tr.receiver.track.kind === 'video');
+          if (videoTransceiver) {
+            videoTransceiver.direction = 'sendrecv';
+            await videoTransceiver.sender.replaceTrack(screenTrack);
+          } else {
+            rtc.pc.addTrack(screenTrack, rtc.screenStream);
+          }
+          const offer = await rtc.pc.createOffer();
+          await rtc.pc.setLocalDescription(offer);
+          publishCloud(`${TOPIC_PREFIX}/rtc/${rtc.peerId}/${rtc.callId}`, {
+            type: 'renegotiate-offer', callId: rtc.callId, from: currentUser.id, sdp: rtc.pc.localDescription, ts: Date.now()
+          }, false);
+
           screenTrack.onended = () => stopScreenShare();
-          document.getElementById('btnScreenShare').classList.add('off');
+          document.getElementById('btnScreenShare').classList.add('active-share');
+          rtc.camOff = false;
+          updateLocalMediaUI();
+          broadcastMediaState();
         } else {
           stopScreenShare();
         }
@@ -1905,34 +1878,36 @@
       }
     }
 
-    function stopScreenShare() {
+    async function stopScreenShare() {
       if (rtc.screenStream) {
         rtc.screenStream.getTracks().forEach(t => t.stop());
         rtc.screenStream = null;
       }
       if (rtc.pc && rtc.localStream) {
         const camTrack = rtc.localStream.getVideoTracks()[0];
-        const sender = rtc.pc.getSenders().find(s => s.track && s.track.kind === 'video');
-        if (sender && camTrack) sender.replaceTrack(camTrack);
+        const videoTransceiver = rtc.pc.getTransceivers().find(tr => tr.receiver.track.kind === 'video');
+        if (videoTransceiver) await videoTransceiver.sender.replaceTrack(camTrack || null);
       }
-      document.getElementById('btnScreenShare').classList.remove('off');
+      document.getElementById('btnScreenShare').classList.remove('active-share');
+      updateLocalMediaUI();
     }
 
     function endActiveCall(notifyPeer) {
+      stopRingtone();
+      clearTimeout(rtc.disconnectGraceTimer);
       if (notifyPeer && rtc.peerId && rtc.callId) {
         publishCloud(`${TOPIC_PREFIX}/rtc/${rtc.peerId}/${rtc.callId}`, {
-          type: 'call-end',
-          callId: rtc.callId,
-          from: currentUser.id
+          type: 'call-end', callId: rtc.callId, from: currentUser.id, ts: Date.now()
         }, false);
       }
-      stopScreenShare();
+      if (rtc.screenStream) { rtc.screenStream.getTracks().forEach(t => t.stop()); rtc.screenStream = null; }
       if (rtc.localStream) rtc.localStream.getTracks().forEach(t => t.stop());
       if (rtc.pc) rtc.pc.close();
       clearInterval(rtc.timerInterval);
 
       rtc.pc = null;
       rtc.localStream = null;
+      rtc.remoteStream = null;
       rtc.peerId = null;
       rtc.callId = null;
       rtc.timerInterval = null;
@@ -1943,6 +1918,7 @@
       document.getElementById('localVideo').srcObject = null;
       document.getElementById('btnMuteMic').classList.remove('off');
       document.getElementById('btnToggleCam').classList.remove('off');
+      document.getElementById('btnScreenShare').classList.remove('active-share');
       document.getElementById('callOverlay').classList.remove('active');
     }
 
@@ -2040,7 +2016,6 @@
       const postComments = Object.values(state.comments[p.id] || {}).sort((a, b) => a.createdAt - b.createdAt);
       const isSaved = state.savedPosts.includes(p.id);
       const isMine = currentUser && p.authorId === currentUser.id;
-
       const reactIcons = [...new Set(postReacts.map(r => r.emoji))].join(' ');
 
       return `
@@ -2058,26 +2033,14 @@
               </div>
             </div>
             <div style="display:flex; gap:6px;">
-              <button class="btn btn-sm btn-secondary" onclick="toggleSavePost('${p.id}')" title="Uložiť">${isSaved ? '🔖' : '📑'}</button>
-              ${isMine ? `<button class="btn btn-sm btn-secondary" onclick="deletePost('${p.id}')" title="Vymazať">🗑️</button>` : ''}
+              <button class="btn btn-sm btn-secondary" onclick="toggleSavePost('${p.id}')">${isSaved ? '🔖' : '📑'}</button>
+              ${isMine ? `<button class="btn btn-sm btn-secondary" onclick="deletePost('${p.id}')">🗑️</button>` : ''}
             </div>
           </div>
 
           ${p.text ? `<div class="post-text">${esc(p.text)}</div>` : ''}
-
-          ${p.ytId ? `
-            <div class="post-media">
-              <div class="yt-embed">
-                <iframe src="https://www.youtube.com/embed/${esc(p.ytId)}" allowfullscreen loading="lazy"></iframe>
-              </div>
-            </div>
-          ` : ''}
-
-          ${p.image ? `
-            <div class="post-media">
-              <img src="${esc(p.image)}" alt="Obrázok príspevku" loading="lazy" />
-            </div>
-          ` : ''}
+          ${p.ytId ? `<div class="post-media"><div class="yt-embed"><iframe src="https://www.youtube.com/embed/${esc(p.ytId)}" allowfullscreen loading="lazy"></iframe></div></div>` : ''}
+          ${p.image ? `<div class="post-media"><img src="${esc(p.image)}" alt="Obrázok príspevku" loading="lazy" /></div>` : ''}
 
           <div class="post-stats">
             <span>${reactIcons} ${postReacts.length} reakcií</span>
@@ -2123,14 +2086,11 @@
       const q = document.getElementById('globalSearch').value.trim().toLowerCase();
       const all = Object.values(state.posts).sort((a, b) => b.createdAt - a.createdAt);
       const filtered = q ? all.filter(p => (p.text + p.authorName + p.tag).toLowerCase().includes(q)) : all;
-
       const emptyCard = `<div class="card" style="text-align:center; padding:34px; color:var(--text-muted);">Zatiaľ žiadne príspevky v tomto zobrazení. Napíš prvý príspevok alebo vlož YouTube odkaz! 🚀</div>`;
 
       document.getElementById('feedPosts').innerHTML = filtered.length ? filtered.map(buildPostHTML).join('') : emptyCard;
-
       const vids = filtered.filter(p => p.ytId);
       document.getElementById('videosFeed').innerHTML = vids.length ? vids.map(buildPostHTML).join('') : emptyCard;
-
       const saved = filtered.filter(p => state.savedPosts.includes(p.id));
       document.getElementById('savedFeed').innerHTML = saved.length ? saved.map(buildPostHTML).join('') : emptyCard;
     }
@@ -2161,7 +2121,7 @@
 
       const grid = document.getElementById('creatorsGrid');
       if (!creators.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Zatiaľ sa v cloude neobjavili žiadni ďalší tvorcovia. Otvor stránku na druhom zariadení alebo v inkognito okne a zaregistruj druhý kanál!</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Zatiaľ sa v cloude neobjavili žiadni ďalší tvorcovia. Otvor druhú kartu a klikni na "Upraviť / Nový účet" -> "+ Vytvoriť ako nový účet"!</div>`;
         return;
       }
 
@@ -2174,6 +2134,7 @@
             <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
               <button class="btn btn-sm btn-secondary" onclick="openChat('${u.id}')">💬 Chat</button>
               <button class="btn btn-sm btn-green" onclick="startCall('${u.id}', true)">📹 Video</button>
+              <button class="btn btn-sm btn-blue" onclick="startCall('${u.id}', false)">📞</button>
             </div>
           `;
         } else if (fr?.status === 'pending_out') {
@@ -2194,6 +2155,7 @@
               <div style="font-size:0.76rem; color:var(--accent); font-weight:700; margin-top:2px;">${formatSubs(u.subs)} odberateľov</div>
             </div>
             ${actionBtn}
+            ${fr?.status !== 'accepted' ? `<button class="btn btn-sm btn-secondary" onclick="startCall('${u.id}', true)">📹 Rýchly hovor</button>` : ''}
           </div>
         `;
       }).join('');
@@ -2228,9 +2190,9 @@
       }).join('');
 
       document.getElementById('onlineFriendsCount').textContent = `${onlineCount} online`;
-      document.getElementById('friendsSidebarList').innerHTML = listHtml || `<div style="font-size:0.82rem; color:var(--text-muted); padding:6px;">Zatiaľ nemáš pridaných priateľov. Pozri kartu Tvorcovia!</div>`;
+      document.getElementById('friendsSidebarList').innerHTML = listHtml || `<div style="font-size:0.82rem; color:var(--text-muted); padding:6px;">Zatiaľ nemáš priateľov. Pridaj si ich na karte Tvorcovia!</div>`;
 
-      const cloudUsers = Object.values(state.users).filter(u => !currentUser || u.id !== currentUser.id).slice(0, 6);
+      const cloudUsers = Object.values(state.users).filter(u => !currentUser || u.id !== currentUser.id).slice(0, 8);
       document.getElementById('activeCreatorsMini').innerHTML = cloudUsers.map(u => {
         const online = state.presence[u.id]?.online;
         return `
@@ -2242,10 +2204,13 @@
               </div>
               <div style="min-width:0;">
                 <div class="friend-name">${esc(u.name)}</div>
-                <div class="friend-sub">${esc(u.niche)} • ${formatSubs(u.subs)}</div>
+                <div class="friend-sub">${esc(u.niche)} • ${online ? 'Online' : formatSubs(u.subs)}</div>
               </div>
             </div>
-            <button class="mini-call-btn" onclick="startCall('${u.id}', true)" title="Zavolať">📹</button>
+            <div class="friend-btns">
+              <button class="mini-call-btn" onclick="startCall('${u.id}', false)" title="Zavolať hlasom">📞</button>
+              <button class="mini-call-btn" onclick="startCall('${u.id}', true)" title="Videohovor">📹</button>
+            </div>
           </div>
         `;
       }).join('') || `<div style="font-size:0.8rem; color:var(--text-muted);">Čakám na ďalších tvorcov v cloude...</div>`;
@@ -2286,7 +2251,7 @@
                   <div>${esc(m.text)}</div>
                   <div class="msg-time">${new Date(m.createdAt).toLocaleTimeString('sk-SK', {hour:'2-digit', minute:'2-digit'})}</div>
                 </div>
-              `).join('') : `<div style="text-align:center; font-size:0.78rem; color:var(--text-muted); margin-top:20px;">Začni súkromnú konverzáciu s ${esc(peer.name)} 👋</div>`}
+              `).join('') : `<div style="text-align:center; font-size:0.78rem; color:var(--text-muted); margin-top:20px;">Začni konverzáciu s ${esc(peer.name)} 👋</div>`}
             </div>
             <div class="chat-input-bar">
               <input id="chat-inp-${peerId}" class="input-sm" placeholder="Napíš správu..." onkeydown="if(event.key==='Enter') sendPrivateMessage('${peerId}')" />
