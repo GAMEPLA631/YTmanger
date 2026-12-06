@@ -1,109 +1,368 @@
 <!DOCTYPE html>
 <html lang="sk" data-theme="dark">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>YTManager — Sociálna sieť pre YouTuberov</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <style>
-:root{--bg:#0b0d13;--s1:#141824;--s2:#1c2233;--hv:#242b40;--bd:rgba(255,255,255,.08);--tx:#f3f5f9;--mt:#94a3b8;--ac:#ff2e4c;--ac2:#e01e3a;--bl:#3b82f6;--gr:#10b981;--am:#f59e0b;--sh:0 10px 28px rgba(0,0,0,.45)}
-[data-theme="light"]{--bg:#f0f2f7;--s1:#fff;--s2:#f1f5f9;--hv:#e2e8f0;--bd:rgba(15,23,42,.09);--tx:#0f172a;--mt:#64748b;--sh:0 8px 22px rgba(15,23,42,.08)}
+:root{
+  --bg:#07090f;
+  --bg-glow:radial-gradient(circle at 12% 0%,rgba(255,46,76,.11),transparent 38%),radial-gradient(circle at 88% 10%,rgba(59,130,246,.09),transparent 36%);
+  --s1:rgba(19,24,37,.92);
+  --s1-solid:#131825;
+  --s2:#1b2234;
+  --hv:#242d44;
+  --bd:rgba(255,255,255,.08);
+  --bd-hi:rgba(255,255,255,.15);
+  --tx:#f4f6fb;
+  --mt:#94a3b8;
+  --ac:#ff2e4c;
+  --ac2:#ff5b37;
+  --bl:#3b82f6;
+  --gr:#10b981;
+  --am:#f59e0b;
+  --sh:0 12px 34px rgba(0,0,0,.45);
+  --ring:0 0 0 3px rgba(255,46,76,.22);
+}
+[data-theme="light"]{
+  --bg:#f1f4f9;
+  --bg-glow:radial-gradient(circle at 12% 0%,rgba(255,46,76,.07),transparent 40%),radial-gradient(circle at 88% 10%,rgba(59,130,246,.07),transparent 38%);
+  --s1:rgba(255,255,255,.94);
+  --s1-solid:#ffffff;
+  --s2:#f1f5f9;
+  --hv:#e2e8f0;
+  --bd:rgba(15,23,42,.09);
+  --bd-hi:rgba(15,23,42,.16);
+  --tx:#0f172a;
+  --mt:#64748b;
+  --sh:0 10px 28px rgba(15,23,42,.08);
+  --ring:0 0 0 3px rgba(255,46,76,.18);
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background-color:var(--bg);
+  background-image:var(--bg-glow);
+  background-attachment:fixed;
+  color:var(--tx);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(148,163,184,.25);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:rgba(148,163,184,.45)}
+
 button,input,textarea,select{font-family:inherit;color:inherit}
+button{transition:transform .14s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease,opacity .18s ease}
+button:active:not(:disabled){transform:scale(.97)}
 .hidden{display:none!important}
-.navbar{position:sticky;top:0;z-index:100;height:62px;background:var(--s1);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px}
+
+/* NAVBAR */
+.navbar{
+  position:sticky;top:0;z-index:100;height:66px;
+  background:var(--s1);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;gap:14px;
+}
 .nav-left,.nav-right,.nav-center{display:flex;align-items:center;gap:10px}
-.nav-center{height:100%;gap:4px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.2rem;cursor:pointer}
-.brand-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#ff2e4c,#ff6b35);display:grid;place-items:center;color:#fff}
-.search-box input,.input-sm,.composer-input{width:100%;background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;font-size:.87rem;outline:none}
-.search-box input{border-radius:99px;width:220px}
-.nav-tab{height:100%;padding:0 18px;background:none;border:none;border-bottom:3px solid transparent;color:var(--mt);font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+.nav-center{height:100%;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.22rem;letter-spacing:-.02em;cursor:pointer;user-select:none}
+.brand-icon{
+  width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,var(--ac),var(--ac2));
+  box-shadow:0 6px 18px rgba(255,46,76,.35);
+  display:grid;place-items:center;color:#fff;font-size:.95rem;
+}
+.search-box input,.input-sm,.composer-input{
+  width:100%;background:var(--s2);border:1px solid var(--bd);
+  border-radius:12px;padding:9px 13px;font-size:.87rem;outline:none;
+  transition:border-color .18s,box-shadow .18s,background-color .18s;
+}
+.search-box input:focus,.input-sm:focus,.composer-input:focus{
+  border-color:var(--ac);box-shadow:var(--ring);
+}
+.search-box input{border-radius:99px;width:235px;padding-left:15px}
+.nav-tab{
+  height:100%;padding:0 18px;background:none;border:none;
+  border-bottom:3px solid transparent;color:var(--mt);
+  font-weight:700;font-size:.9rem;cursor:pointer;
+  display:flex;align-items:center;gap:7px;position:relative;
+}
+.nav-tab:hover{color:var(--tx)}
 .nav-tab.active{color:var(--ac);border-bottom-color:var(--ac)}
-.badge-count{background:var(--ac);color:#fff;font-size:.7rem;font-weight:700;padding:2px 6px;border-radius:99px}
-.cloud-pill{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:var(--s2);border:1px solid var(--bd);font-size:.76rem;font-weight:600}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--am)}.dot.online{background:var(--gr)}.dot.offline{background:var(--ac)}
-.icon-btn{width:38px;height:38px;border-radius:50%;background:var(--s2);border:1px solid var(--bd);display:grid;place-items:center;cursor:pointer}
-.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#6366f1,#ec4899);flex-shrink:0;position:relative;font-size:.95rem}
-.avatar-sm{width:32px;height:32px;font-size:.8rem}.avatar-lg{width:62px;height:62px;font-size:1.4rem}
-.status-ring{position:absolute;bottom:0;right:0;width:10px;height:10px;border-radius:50%;border:2px solid var(--s1);background:var(--mt)}.status-ring.online{background:var(--gr)}
-.layout{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:265px minmax(0,680px) 290px;justify-content:space-between;gap:18px;padding:18px}
-.sidebar{position:sticky;top:80px;height:calc(100vh - 96px);overflow-y:auto;display:flex;flex-direction:column;gap:12px}
-.card{background:var(--s1);border:1px solid var(--bd);border-radius:16px;padding:15px;box-shadow:var(--sh)}
-.main-col{display:flex;flex-direction:column;gap:15px}
-.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:10px;border-top:1px solid var(--bd);text-align:center}
-.menu-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;border:none;background:transparent;width:100%;text-align:left;font-weight:600;font-size:.9rem;cursor:pointer}
-.menu-item:hover{background:var(--s2)}
-.stories-bar{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
-.story-card{width:108px;height:164px;border-radius:14px;background:var(--s2);border:1px solid var(--bd);flex-shrink:0;position:relative;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;padding:9px}
-.story-bg{position:absolute;inset:0;opacity:.88}.story-card::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.8),transparent 55%)}
-.story-content{position:relative;z-index:2;color:#fff;font-size:.76rem;font-weight:700}
-.story-add{background:var(--s1);justify-content:center;align-items:center;text-align:center;gap:6px}.story-add::after{display:none}
-.story-add-btn{width:38px;height:38px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:1.3rem;font-weight:700}
-.composer-input{min-height:70px;resize:none}.composer-extras{display:grid;grid-template-columns:1fr 170px;gap:8px;margin-top:8px}
-.composer-actions{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);gap:8px;flex-wrap:wrap}
-.btn{padding:8px 15px;border-radius:10px;border:none;font-weight:700;font-size:.86rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn-primary{background:var(--ac);color:#fff}.btn-secondary{background:var(--s2);border:1px solid var(--bd)}.btn-green{background:var(--gr);color:#fff}.btn-blue{background:var(--bl);color:#fff}.btn-sm{padding:5px 10px;font-size:.78rem;border-radius:8px}
-.post-card{display:flex;flex-direction:column;gap:10px}
+.badge-count{
+  background:linear-gradient(135deg,var(--ac),var(--ac2));
+  color:#fff;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:99px;
+  box-shadow:0 2px 8px rgba(255,46,76,.35);
+}
+.cloud-pill{
+  display:flex;align-items:center;gap:7px;padding:6px 13px;border-radius:99px;
+  background:var(--s2);border:1px solid var(--bd);font-size:.76rem;font-weight:700;
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--am);flex-shrink:0}
+.dot.online{background:var(--gr);box-shadow:0 0 8px rgba(16,185,129,.7)}
+.dot.offline{background:var(--ac)}
+.icon-btn{
+  width:40px;height:40px;border-radius:50%;background:var(--s2);
+  border:1px solid var(--bd);display:grid;place-items:center;cursor:pointer;font-size:1rem;
+}
+.icon-btn:hover{background:var(--hv);border-color:var(--bd-hi)}
+
+/* AVATARS */
+.avatar{
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  font-weight:800;color:#fff;
+  background:linear-gradient(135deg,#6366f1,#ec4899);
+  flex-shrink:0;position:relative;font-size:.95rem;
+  box-shadow:0 4px 12px rgba(99,102,241,.28);
+}
+.avatar-sm{width:33px;height:33px;font-size:.8rem}
+.avatar-lg{width:66px;height:66px;font-size:1.45rem}
+.status-ring{
+  position:absolute;bottom:0;right:0;width:11px;height:11px;border-radius:50%;
+  border:2px solid var(--s1-solid);background:var(--mt);
+}
+.status-ring.online{background:var(--gr);box-shadow:0 0 6px rgba(16,185,129,.8)}
+
+/* LAYOUT & CARDS */
+.layout{
+  max-width:1400px;margin:0 auto;
+  display:grid;grid-template-columns:275px minmax(0,700px) 300px;
+  justify-content:space-between;gap:20px;padding:20px;
+}
+.sidebar{
+  position:sticky;top:86px;height:calc(100vh - 104px);
+  overflow-y:auto;display:flex;flex-direction:column;gap:14px;
+  padding-right:2px;
+}
+.card{
+  background:var(--s1);
+  border:1px solid var(--bd);
+  border-radius:18px;padding:17px;
+  box-shadow:var(--sh);
+  transition:border-color .2s ease;
+}
+.main-col{display:flex;flex-direction:column;gap:16px}
+.profile-card-accent{position:relative;overflow:hidden}
+.profile-card-accent::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:52px;
+  background:linear-gradient(135deg,rgba(255,46,76,.22),rgba(99,102,241,.18));
+  pointer-events:none;
+}
+.profile-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  padding-top:12px;border-top:1px solid var(--bd);text-align:center;
+}
+.profile-stats b{font-size:1.02rem;font-weight:800}
+.menu-item{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;
+  border:none;background:transparent;width:100%;text-align:left;
+  font-weight:600;font-size:.9rem;cursor:pointer;color:var(--tx);
+}
+.menu-item:hover{background:var(--s2);transform:translateX(2px)}
+
+/* STORIES */
+.stories-bar{display:flex;gap:11px;overflow-x:auto;padding-bottom:6px}
+.story-card{
+  width:112px;height:168px;border-radius:16px;background:var(--s2);
+  border:1px solid var(--bd);flex-shrink:0;position:relative;overflow:hidden;
+  cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.story-card:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.3)}
+.story-bg{position:absolute;inset:0;opacity:.92}
+.story-card::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85),transparent 58%)}
+.story-content{position:relative;z-index:2;color:#fff;font-size:.77rem;font-weight:700;line-height:1.3}
+.story-add{
+  background:linear-gradient(160deg,var(--s2),var(--s1-solid));
+  border:1.5px dashed var(--bd-hi);justify-content:center;align-items:center;text-align:center;gap:8px;
+}
+.story-add::after{display:none}
+.story-add-btn{
+  width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(135deg,var(--ac),var(--ac2));
+  box-shadow:0 6px 16px rgba(255,46,76,.35);
+  color:#fff;display:grid;place-items:center;font-size:1.35rem;font-weight:700;
+}
+
+/* COMPOSER & BUTTONS */
+.composer-input{min-height:76px;resize:none;line-height:1.5}
+.composer-extras{display:grid;grid-template-columns:1fr 185px;gap:9px;margin-top:9px}
+.composer-actions{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:12px;padding-top:12px;border-top:1px solid var(--bd);gap:8px;flex-wrap:wrap;
+}
+.btn{
+  padding:9px 16px;border-radius:11px;border:none;font-weight:700;
+  font-size:.86rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;
+  box-shadow:0 5px 16px rgba(255,46,76,.3);
+}
+.btn-primary:hover{box-shadow:0 8px 20px rgba(255,46,76,.42);filter:brightness(1.05)}
+.btn-secondary{background:var(--s2);border:1px solid var(--bd)}
+.btn-secondary:hover{background:var(--hv);border-color:var(--bd-hi)}
+.btn-green{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 4px 14px rgba(16,185,129,.28)}
+.btn-blue{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;box-shadow:0 4px 14px rgba(59,130,246,.28)}
+.btn-sm{padding:6px 11px;font-size:.78rem;border-radius:9px}
+
+/* POSTS */
+.post-card{display:flex;flex-direction:column;gap:12px}
+.post-card:hover{border-color:var(--bd-hi)}
 .post-header{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.post-user{display:flex;align-items:center;gap:10px}
-.yt-badge{font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:99px;background:rgba(255,46,76,.15);color:var(--ac)}
-.niche-badge{font-size:.68rem;font-weight:600;padding:2px 7px;border-radius:99px;background:rgba(59,130,246,.15);color:var(--bl)}
-.post-media{border-radius:12px;overflow:hidden;border:1px solid var(--bd);background:#000}
-.post-media img{width:100%;max-height:420px;object-fit:cover;display:block}
+.post-user{display:flex;align-items:center;gap:11px}
+.yt-badge{font-size:.69rem;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(255,46,76,.14);color:var(--ac);border:1px solid rgba(255,46,76,.22)}
+.niche-badge{font-size:.69rem;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(59,130,246,.14);color:var(--bl);border:1px solid rgba(59,130,246,.22)}
+.post-media{border-radius:14px;overflow:hidden;border:1px solid var(--bd);background:#000}
+.post-media img{width:100%;max-height:430px;object-fit:cover;display:block}
 .yt-embed{position:relative;width:100%;padding-top:56.25%}.yt-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.post-stats{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mt);padding-bottom:6px;border-bottom:1px solid var(--bd)}
-.post-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.post-act-btn{padding:7px;border-radius:8px;border:none;background:transparent;color:var(--mt);font-weight:600;font-size:.85rem;cursor:pointer}
-.post-act-btn:hover{background:var(--s2);color:var(--tx)}.post-act-btn.reacted{color:var(--ac)}
-.reaction-wrapper{position:relative}.reaction-tray{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--s2);border:1px solid var(--bd);border-radius:99px;padding:4px 8px;gap:5px;z-index:20}
-.reaction-wrapper:hover .reaction-tray{display:flex}.react-emoji{font-size:1.2rem;background:none;border:none;cursor:pointer}
-.comments-box{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--bd)}
-.comment-item{display:flex;gap:8px;align-items:flex-start}.comment-bubble{background:var(--s2);padding:7px 11px;border-radius:11px;font-size:.84rem}.comment-form{display:flex;gap:6px}
-.section-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mt);font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between}
-.friend-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px;border-radius:10px}.friend-row:hover{background:var(--s2)}
-.friend-info{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;flex:1}
-.friend-name{font-weight:600;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mini-call-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);display:grid;place-items:center;cursor:pointer}
-.mini-call-btn:hover{background:var(--ac);color:#fff}
-.creators-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
-.creator-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
-.chat-dock{position:fixed;bottom:0;right:20px;z-index:200;display:flex;gap:10px;align-items:flex-end}
-.chat-box{width:320px;height:420px;background:var(--s1);border:1px solid var(--bd);border-bottom:none;border-radius:14px 14px 0 0;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden}
-.chat-header{padding:10px 12px;background:var(--s2);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
-.chat-messages{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:7px}
-.msg-bubble{max-width:78%;padding:8px 11px;border-radius:12px;font-size:.85rem;word-break:break-word}
-.msg-me{align-self:flex-end;background:var(--ac);color:#fff}.msg-them{align-self:flex-start;background:var(--s2)}
-.msg-time{font-size:.64rem;opacity:.7;margin-top:2px;text-align:right}
-.chat-input-bar{padding:8px;border-top:1px solid var(--bd);display:flex;gap:6px}
-.modal-backdrop{position:fixed;inset:0;background:rgba(5,8,15,.8);backdrop-filter:blur(8px);z-index:500;display:none;align-items:center;justify-content:center;padding:16px}
-.modal-backdrop.open{display:flex}
-.modal-card{width:100%;max-width:440px;background:var(--s1);border:1px solid var(--bd);border-radius:18px;padding:22px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px}
-.call-overlay{position:fixed;inset:0;background:#07090f;z-index:600;display:none;flex-direction:column;justify-content:space-between;padding:18px;color:#fff}
-.call-overlay.active{display:flex}
-.call-stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;border-radius:18px;overflow:hidden;background:radial-gradient(circle,#1b2238,#0b0e17);margin:10px 0}
+.post-stats{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mt);padding-bottom:8px;border-bottom:1px solid var(--bd)}
+.post-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.post-act-btn{padding:8px;border-radius:10px;border:none;background:transparent;color:var(--mt);font-weight:700;font-size:.85rem;cursor:pointer}
+.post-act-btn:hover{background:var(--s2);color:var(--tx)}.post-act-btn.reacted{color:var(--ac);background:rgba(255,46,76,.08)}
+.reaction-wrapper{position:relative}
+.reaction-tray{
+  display:none;position:absolute;bottom:108%;left:50%;transform:translateX(-50%);
+  background:var(--s1-solid);border:1px solid var(--bd-hi);border-radius:99px;
+  padding:5px 10px;gap:7px;z-index:20;box-shadow:var(--sh);
+}
+.reaction-wrapper:hover .reaction-tray{display:flex}
+.react-emoji{font-size:1.25rem;background:none;border:none;cursor:pointer;transition:transform .14s}
+.react-emoji:hover{transform:scale(1.28)}
+.comments-box{display:flex;flex-direction:column;gap:9px;padding-top:10px;border-top:1px solid var(--bd)}
+.comment-item{display:flex;gap:9px;align-items:flex-start}
+.comment-bubble{background:var(--s2);padding:8px 12px;border-radius:13px;font-size:.84rem;border:1px solid var(--bd)}
+.comment-form{display:flex;gap:7px;margin-top:2px}
+
+/* SIDEBARS & CREATORS */
+.section-title{
+  font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--mt);font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;
+}
+.friend-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 8px;border-radius:12px;transition:background-color .15s}
+.friend-row:hover{background:var(--s2)}
+.friend-info{display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;flex:1}
+.friend-name{font-weight:700;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-call-btn{
+  width:30px;height:30px;border-radius:9px;border:1px solid var(--bd);
+  background:var(--s2);display:grid;place-items:center;cursor:pointer;font-size:.82rem;
+}
+.mini-call-btn:hover{background:var(--ac);border-color:var(--ac);color:#fff}
+.creators-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:14px}
+.creator-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:20px 15px}
+.creator-card:hover{transform:translateY(-2px);border-color:var(--bd-hi)}
+
+/* CHAT DOCK */
+.chat-dock{position:fixed;bottom:0;right:22px;z-index:200;display:flex;gap:12px;align-items:flex-end}
+.chat-box{
+  width:328px;height:430px;background:var(--s1-solid);
+  border:1px solid var(--bd-hi);border-bottom:none;border-radius:16px 16px 0 0;
+  box-shadow:0 -4px 32px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;
+}
+.chat-header{
+  padding:11px 13px;background:var(--s2);border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg-bubble{max-width:78%;padding:9px 12px;border-radius:14px;font-size:.85rem;word-break:break-word;line-height:1.4}
+.msg-me{align-self:flex-end;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-bottom-right-radius:4px}
+.msg-them{align-self:flex-start;background:var(--s2);border:1px solid var(--bd);border-bottom-left-radius:4px}
+.msg-time{font-size:.64rem;opacity:.72;margin-top:3px;text-align:right}
+.chat-input-bar{padding:9px;border-top:1px solid var(--bd);display:flex;gap:7px;background:var(--s1-solid)}
+
+/* MODALS */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(4,7,14,.78);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  z-index:500;display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modal-backdrop.open{display:flex;animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+.modal-card{
+  width:100%;max-width:450px;background:var(--s1-solid);
+  border:1px solid var(--bd-hi);border-radius:20px;padding:24px;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:13px;
+}
+
+/* CALL OVERLAY */
+.call-overlay{
+  position:fixed;inset:0;
+  background:radial-gradient(circle at 50% 25%,#161f38,#06080e 75%);
+  z-index:600;display:none;flex-direction:column;justify-content:space-between;padding:20px;color:#fff;
+}
+.call-overlay.active{display:flex;animation:fadeIn .2s ease}
+.call-topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  backdrop-filter:blur(12px);padding:10px 16px;border-radius:16px;
+}
+.call-stage{
+  position:relative;flex:1;display:flex;align-items:center;justify-content:center;
+  border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.09);
+  background:radial-gradient(circle,#1b2440,#090c14);margin:14px 0;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
 #remoteVideo{width:100%;height:100%;object-fit:cover;display:block}
-#localVideo{position:absolute;bottom:16px;right:16px;width:210px;max-width:34vw;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:#111;z-index:5;transform:scaleX(-1)}
+#localVideo{
+  position:absolute;bottom:18px;right:18px;width:220px;max-width:34vw;
+  aspect-ratio:16/9;object-fit:cover;border-radius:14px;
+  border:2px solid rgba(255,255,255,.35);box-shadow:0 10px 28px rgba(0,0,0,.6);
+  background:#111;z-index:5;transform:scaleX(-1);
+}
 #localVideo.no-mirror{transform:none}
-.call-avatar-fallback{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-.pulse-ring{animation:pulse 1.6s infinite}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}70%{box-shadow:0 0 0 20px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
-.peer-media-badges{position:absolute;top:14px;left:14px;z-index:6;display:flex;gap:6px;flex-wrap:wrap}
-.media-pill{background:rgba(0,0,0,.65);padding:5px 11px;border-radius:99px;font-size:.76rem;font-weight:600}
-.call-controls{display:flex;justify-content:center;gap:12px;padding:8px}
-.call-ctrl-btn{width:54px;height:54px;border-radius:50%;border:none;background:rgba(255,255,255,.15);color:#fff;font-size:1.2rem;display:grid;place-items:center;cursor:pointer}
-.call-ctrl-btn.off{background:var(--am);color:#000}.call-ctrl-btn.active-share{background:var(--bl)}.call-ctrl-btn.hangup{background:var(--ac);width:68px;border-radius:99px}
-.toast-wrap{position:fixed;top:72px;right:16px;z-index:700;display:flex;flex-direction:column;gap:6px}
-.toast{background:var(--s2);border:1px solid var(--bd);border-left:4px solid var(--ac);padding:10px 14px;border-radius:10px;font-size:.84rem;font-weight:600;box-shadow:var(--sh);max-width:340px}
-@media(max-width:1120px){.layout{grid-template-columns:230px minmax(0,1fr)}.right-sidebar{display:none}}
-@media(max-width:800px){.layout{grid-template-columns:1fr;padding:10px}.left-sidebar,.search-box,.nav-tab span.tab-lbl{display:none}.composer-extras{grid-template-columns:1fr}.chat-dock{right:6px;left:6px}.chat-box{width:100%;max-width:350px}}
+.call-avatar-fallback{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.pulse-ring{animation:pulse 1.7s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}70%{box-shadow:0 0 0 22px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+.peer-media-badges{position:absolute;top:16px;left:16px;z-index:6;display:flex;gap:7px;flex-wrap:wrap}
+.media-pill{background:rgba(7,10,18,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);padding:6px 12px;border-radius:99px;font-size:.76rem;font-weight:700}
+.call-controls{
+  display:flex;justify-content:center;gap:14px;padding:10px 18px;
+  margin:0 auto;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+  backdrop-filter:blur(14px);border-radius:99px;
+}
+.call-ctrl-btn{
+  width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.12);color:#fff;font-size:1.22rem;
+  display:grid;place-items:center;cursor:pointer;
+}
+.call-ctrl-btn:hover{background:rgba(255,255,255,.22);transform:translateY(-2px)}
+.call-ctrl-btn.off{background:var(--am);color:#000;border-color:transparent}
+.call-ctrl-btn.active-share{background:var(--bl);border-color:transparent}
+.call-ctrl-btn.hangup{background:linear-gradient(135deg,var(--ac),var(--ac2));border-color:transparent;width:72px;border-radius:99px;box-shadow:0 6px 20px rgba(255,46,76,.45)}
+
+/* TOASTS */
+.toast-wrap{position:fixed;top:76px;right:18px;z-index:700;display:flex;flex-direction:column;gap:8px}
+.toast{
+  background:var(--s1-solid);border:1px solid var(--bd-hi);border-left:4px solid var(--ac);
+  padding:11px 15px;border-radius:12px;font-size:.84rem;font-weight:700;
+  box-shadow:var(--sh);max-width:340px;animation:toastIn .2s ease;
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+
+@media(max-width:1120px){.layout{grid-template-columns:240px minmax(0,1fr)}.right-sidebar{display:none}}
+@media(max-width:800px){
+  .navbar{padding:0 12px}
+  .layout{grid-template-columns:1fr;padding:12px}
+  .left-sidebar,.search-box,.nav-tab span.tab-lbl{display:none}
+  .composer-extras{grid-template-columns:1fr}
+  .chat-dock{right:6px;left:6px}.chat-box{width:100%;max-width:350px}
+}
 </style>
 </head>
 <body>
 <header class="navbar">
   <div class="nav-left">
     <div class="brand" onclick="switchView('feed')"><div class="brand-icon">▶</div><span>YT<span style="color:var(--ac)">Manager</span></span></div>
-    <div class="search-box"><input id="globalSearch" placeholder="Hľadať tvorcov, príspevky..." oninput="renderAll()"></div>
+    <div class="search-box"><input id="globalSearch" placeholder="Hľadať tvorcov, príspevky..." oninput="scheduleRender('all')"></div>
   </div>
   <nav class="nav-center">
     <button class="nav-tab active" data-view="feed" onclick="switchView('feed')">🏠 <span class="tab-lbl">Nástenka</span></button>
@@ -120,8 +379,8 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 
 <div class="layout">
   <aside class="sidebar left-sidebar">
-    <div class="card" id="leftProfileCard" style="display:flex;flex-direction:column;gap:10px"></div>
-    <div class="card">
+    <div class="card profile-card-accent" id="leftProfileCard" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="card" style="padding:10px">
       <button class="menu-item" onclick="switchView('feed')">🏠 Hlavná nástenka</button>
       <button class="menu-item" onclick="switchView('videos')">🎬 Videá & Shorts</button>
       <button class="menu-item" onclick="switchView('friends')">🤝 Priatelia & Tvorcovia</button>
@@ -133,14 +392,14 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 
   <main class="main-col">
     <section id="view-feed" class="main-col">
-      <div class="card" style="padding:12px"><div class="section-title"><span>⚡ Príbehy (Stories)</span><span>Cloud</span></div><div id="storiesBar" class="stories-bar"></div></div>
+      <div class="card" style="padding:14px"><div class="section-title"><span>⚡ Príbehy (Stories)</span><span>Cloud</span></div><div id="storiesBar" class="stories-bar"></div></div>
       <div class="card">
-        <div style="display:flex;gap:10px;align-items:flex-start"><div id="composerAvatar" class="avatar">YT</div><textarea id="postText" class="composer-input" placeholder="Čo nové na tvojom YouTube kanáli?"></textarea></div>
+        <div style="display:flex;gap:11px;align-items:flex-start"><div id="composerAvatar" class="avatar">YT</div><textarea id="postText" class="composer-input" placeholder="Čo nové na tvojom YouTube kanáli?"></textarea></div>
         <div class="composer-extras">
           <input id="postYtUrl" class="input-sm" type="url" placeholder="🔗 YouTube link (voliteľné)">
           <select id="postTag" class="input-sm"><option>🎬 Nové video</option><option>🤝 Hľadám Collab</option><option>🎨 Thumbnail feedback</option><option>🏆 Milestone</option></select>
         </div>
-        <div id="imagePreviewWrap" class="hidden" style="margin-top:8px;position:relative"><img id="composerImgPreview" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px"><button onclick="clearPostImage()" class="btn btn-sm btn-primary" style="position:absolute;top:6px;right:6px">✕</button></div>
+        <div id="imagePreviewWrap" class="hidden" style="margin-top:10px;position:relative"><img id="composerImgPreview" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px"><button onclick="clearPostImage()" class="btn btn-sm btn-primary" style="position:absolute;top:8px;right:8px">✕</button></div>
         <div class="composer-actions">
           <label class="btn btn-sm btn-secondary">🖼️ Obrázok <input id="postImgInput" type="file" accept="image/*" hidden onchange="handlePostImage(event)"></label>
           <button class="btn btn-primary" onclick="publishPost()">Publikovať</button>
@@ -152,9 +411,9 @@ button,input,textarea,select{font-family:inherit;color:inherit}
     <section id="view-friends" class="main-col hidden">
       <div id="pendingRequestsCard" class="card hidden"><div class="section-title">📩 Žiadosti o priateľstvo</div><div id="pendingRequestsList" style="display:flex;flex-direction:column;gap:8px"></div></div>
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap">
           <h3>🌐 Tvorcovia v sieti</h3>
-          <select id="nicheFilter" class="input-sm" style="width:160px" onchange="renderCreators()"><option value="all">Všetky kategórie</option><option>Gaming</option><option>Tech</option><option>Vlog</option><option>Hudba</option><option>Vzdelávanie</option></select>
+          <select id="nicheFilter" class="input-sm" style="width:165px" onchange="renderCreators()"><option value="all">Všetky kategórie</option><option>Gaming</option><option>Tech</option><option>Vlog</option><option>Hudba</option><option>Vzdelávanie</option></select>
         </div>
         <div id="creatorsGrid" class="creators-grid"></div>
       </div>
@@ -162,15 +421,15 @@ button,input,textarea,select{font-family:inherit;color:inherit}
     <section id="view-saved" class="main-col hidden"><div class="card"><h3>🔖 Uložené príspevky</h3></div><div id="savedFeed" class="main-col"></div></section>
     <section id="view-studio" class="main-col hidden">
       <div class="card">
-        <h3 style="margin-bottom:10px">📊 YT Štúdio — Náhľad miniatúry</h3>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <h3 style="margin-bottom:12px">📊 YT Štúdio — Náhľad miniatúry</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
           <input id="simTitle" class="input-sm" placeholder="Názov videa..." oninput="updateThumbnailPreview()">
           <input id="simImgUrl" class="input-sm" placeholder="URL miniatúry..." oninput="updateThumbnailPreview()">
         </div>
-        <div style="background:var(--s2);border-radius:12px;padding:12px;max-width:360px">
-          <div id="simThumbBox" style="width:100%;aspect-ratio:16/9;border-radius:8px;background:linear-gradient(135deg,#ff2e4c,#1e293b);display:grid;place-items:center;color:#fff;font-weight:700;overflow:hidden;margin-bottom:8px">Náhľad 16:9</div>
-          <div id="simTitleOut" style="font-weight:700">Tvoj názov videa...</div>
-          <div id="simChannelOut" style="font-size:.78rem;color:var(--mt)">Tvoj Kanál • 0 zhliadnutí</div>
+        <div style="background:var(--s2);border:1px solid var(--bd);border-radius:14px;padding:14px;max-width:380px">
+          <div id="simThumbBox" style="width:100%;aspect-ratio:16/9;border-radius:10px;background:linear-gradient(135deg,#ff2e4c,#1e293b);display:grid;place-items:center;color:#fff;font-weight:700;overflow:hidden;margin-bottom:10px">Náhľad 16:9</div>
+          <div id="simTitleOut" style="font-weight:800">Tvoj názov videa...</div>
+          <div id="simChannelOut" style="font-size:.78rem;color:var(--mt);margin-top:2px">Tvoj Kanál • 0 zhliadnutí</div>
         </div>
       </div>
     </section>
@@ -196,7 +455,7 @@ button,input,textarea,select{font-family:inherit;color:inherit}
     <textarea id="authBio" class="input-sm" rows="2" placeholder="Bio kanála..."></textarea>
     <details style="font-size:.78rem;color:var(--mt)">
       <summary style="cursor:pointer;font-weight:600">⚙️ Voliteľný TURN server (ak ste na mobilných dátach)</summary>
-      <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
         <input id="turnUrl" class="input-sm" placeholder="turn:server:port (voliteľné)">
         <input id="turnUser" class="input-sm" placeholder="TURN username">
         <input id="turnPass" class="input-sm" placeholder="TURN password">
@@ -224,8 +483,8 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 <div id="incomingCallModal" class="modal-backdrop">
   <div class="modal-card" style="text-align:center;align-items:center">
     <div id="callerAvatar" class="avatar avatar-lg pulse-ring">?</div>
-    <div><div style="font-size:.78rem;color:var(--gr);font-weight:700">PRICHÁDZAJÚCI HOVOR</div><h2 id="callerName">Tvorca</h2><p id="callerTypeText" style="font-size:.85rem;color:var(--mt)">Videohovor</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+    <div><div style="font-size:.78rem;color:var(--gr);font-weight:800;letter-spacing:.06em">PRICHÁDZAJÚCI HOVOR</div><h2 id="callerName" style="margin-top:4px">Tvorca</h2><p id="callerTypeText" style="font-size:.86rem;color:var(--mt);margin-top:2px">Videohovor</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px">
       <button class="btn btn-primary" onclick="rejectIncomingCall()">✕ Odmietnuť</button>
       <button id="btnAcceptMain" class="btn btn-green" onclick="acceptIncomingCall(true)">📹 Prijať Video + Mikrofón</button>
       <button class="btn btn-blue" onclick="acceptIncomingCall(false)">📞 Len Hlas</button>
@@ -234,16 +493,16 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 </div>
 
 <div id="callOverlay" class="call-overlay" onclick="ensureRemoteAudioPlay()">
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <div><div id="activeCallPeer" style="font-weight:800;font-size:1.1rem">Hovor</div><div id="activeCallStatus" style="font-size:.82rem;color:#94a3b8">Pripájam...</div></div>
-    <div style="display:flex;gap:8px;align-items:center">
+  <div class="call-topbar">
+    <div><div id="activeCallPeer" style="font-weight:800;font-size:1.08rem">Hovor</div><div id="activeCallStatus" style="font-size:.82rem;color:#cbd5e1">Pripájam...</div></div>
+    <div style="display:flex;gap:10px;align-items:center">
       <button id="btnRetryIce" class="btn btn-sm btn-blue hidden" onclick="event.stopPropagation();retryCallIce()">🔄 Obnoviť spojenie</button>
-      <div id="callTimer" style="font-variant-numeric:tabular-nums;font-weight:700;background:rgba(255,255,255,.1);padding:5px 12px;border-radius:99px">00:00</div>
+      <div id="callTimer" style="font-variant-numeric:tabular-nums;font-weight:800;background:rgba(255,255,255,.12);padding:6px 14px;border-radius:99px">00:00</div>
     </div>
   </div>
   <div class="call-stage">
     <div id="peerMediaBadges" class="peer-media-badges"></div>
-    <div id="callFallbackAvatar" class="call-avatar-fallback"><div id="callRemoteAvatar" class="avatar avatar-lg pulse-ring" style="width:92px;height:92px;font-size:2rem">YT</div><div id="callFallbackName" style="font-weight:700">Pripájam...</div></div>
+    <div id="callFallbackAvatar" class="call-avatar-fallback"><div id="callRemoteAvatar" class="avatar avatar-lg pulse-ring" style="width:96px;height:96px;font-size:2.1rem">YT</div><div id="callFallbackName" style="font-weight:700;font-size:1.05rem">Pripájam...</div></div>
     <video id="remoteVideo" autoplay playsinline></video>
     <video id="localVideo" autoplay playsinline muted></video>
   </div>
@@ -268,7 +527,7 @@ const state={
   friends:JSON.parse(localStorage.getItem('ytm_friends')||'{}'),messages:JSON.parse(localStorage.getItem('ytm_messages')||'{}'),
   savedPosts:JSON.parse(localStorage.getItem('ytm_saved')||'[]'),openChats:[]
 };
-const rtc={pc:null,localStream:null,remoteStream:null,screenStream:null,peerId:null,callId:null,isVideo:true,micMuted:false,camOff:false,peerMedia:{micMuted:false,camOff:false},timerInterval:null,seconds:0,pendingOffer:null,pendingCandidates:{},endedCalls:new Set(),ringtoneInterval:null,iceRetries:0,isCaller:false};
+const rtc={pc:null,localStream:null,remoteStream:null,screenStream:null,peerId:null,callId:null,isVideo:true,micMuted:false,camOff:false,peerMedia:{micMuted:false,camOff:false},timerInterval:null,callTimeout:null,seconds:0,pendingOffer:null,pendingCandidates:{},endedCalls:new Set(),ringtoneInterval:null,iceRetries:0,isCaller:false};
 
 const esc=(s='')=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -277,12 +536,35 @@ const fmtTime=ts=>{const d=Math.floor((Date.now()-ts)/1000);return d<60?'Práve 
 const fmtSubs=n=>(n=Number(n)||0)>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n);
 const ytId=u=>{const m=(u||'').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);return m?m[1]:null};
 function showToast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.getElementById('toastWrap').appendChild(el);setTimeout(()=>el.remove(),4000);}
-function saveCache(){try{['users','posts','comments','reactions','stories','friends','messages'].forEach(k=>localStorage.setItem('ytm_'+k,JSON.stringify(state[k])));localStorage.setItem('ytm_saved',JSON.stringify(state.savedPosts));}catch(e){}}
+
+// Dávkované ukladanie a prekresľovanie (zabraňuje preťaženiu pri návale správ)
+let saveTimer=null,renderRaf=null,pendingScopes=new Set();
+function saveCache(){
+  if(saveTimer)return;
+  saveTimer=setTimeout(()=>{
+    saveTimer=null;
+    try{['users','posts','comments','reactions','stories','friends','messages'].forEach(k=>localStorage.setItem('ytm_'+k,JSON.stringify(state[k])));localStorage.setItem('ytm_saved',JSON.stringify(state.savedPosts));}catch(e){}
+  },350);
+}
+function scheduleRender(scope='all'){
+  pendingScopes.add(scope);
+  if(renderRaf)return;
+  renderRaf=requestAnimationFrame(()=>{
+    renderRaf=null;
+    const all=pendingScopes.has('all'),feed=all||pendingScopes.has('feed'),social=all||pendingScopes.has('social'),chats=all||pendingScopes.has('chats');
+    pendingScopes.clear();
+    if(all)renderProfile();
+    if(all||feed){renderStories();renderPosts();}
+    if(social){renderCreators();renderSidebars();}
+    if(chats)renderChats();
+  });
+}
+
 function getRtcConfig(){
-  const iceServers=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
+  const iceServers=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
   const t=JSON.parse(localStorage.getItem('ytm_turn')||'null');
   if(t&&t.url)iceServers.push({urls:t.url,username:t.user||'',credential:t.pass||''});
-  return{iceCandidatePoolSize:10,iceServers};
+  return{iceCandidatePoolSize:2,bundlePolicy:'max-bundle',rtcpMuxPolicy:'require',iceServers};
 }
 
 window.addEventListener('DOMContentLoaded',()=>{
@@ -292,9 +574,9 @@ window.addEventListener('DOMContentLoaded',()=>{
 });
 
 function connectMQTT(){
-  if(mqttClient)try{mqttClient.end(true);}catch(e){}
+  if(mqttClient)try{mqttClient.removeAllListeners();mqttClient.end(true);}catch(e){}
   setCloudStatus('connecting');
-  const opts={clientId:'ytm_'+(currentUser?currentUser.id:'g')+'_'+Math.random().toString(16).slice(2,7),clean:true,connectTimeout:8000,reconnectPeriod:2500,keepalive:20};
+  const opts={clientId:'ytm_'+(currentUser?currentUser.id:'g')+'_'+Math.random().toString(16).slice(2,7),clean:true,connectTimeout:9000,reconnectPeriod:3000,keepalive:25};
   if(currentUser)opts.will={topic:`${PFX}/presence/${currentUser.id}`,payload:JSON.stringify({userId:currentUser.id,online:false,lastSeen:Date.now()}),qos:1,retain:true};
   mqttClient=mqtt.connect(BROKER,opts);
   mqttClient.on('connect',()=>{
@@ -315,24 +597,28 @@ function pub(topic,data,retain=false,qos=1){if(!mqttClient||!mqttConnected)retur
 
 function onMqtt(topic,raw){
   const p=topic.slice(PFX.length+1).split('/'),d=p[0];
-  if(!raw){if(d==='posts'&&p[1]){delete state.posts[p[1]];renderAll();}return;}
+  if(!raw){if(d==='posts'&&p[1]){delete state.posts[p[1]];saveCache();scheduleRender('feed');}return;}
   let data;try{data=JSON.parse(raw);}catch{return;}
-  if(d==='users'&&p[1])state.users[p[1]]=data;
-  else if(d==='presence'&&p[1])state.presence[p[1]]=data;
-  else if(d==='posts'&&p[1])state.posts[p[1]]=data;
-  else if(d==='comments'&&p[1]&&p[2])(state.comments[p[1]]||(state.comments[p[1]]={}))[p[2]]=data;
-  else if(d==='reactions'&&p[1]&&p[2])(state.reactions[p[1]]||(state.reactions[p[1]]={}))[p[2]]=data;
-  else if(d==='stories'&&p[1]&&Date.now()-data.createdAt<864e5)state.stories[p[1]]=data;
+  if(d==='rtc'&&currentUser&&p[1]===currentUser.id){handleRtcSignal(data);return;}
+
+  let scope='all';
+  if(d==='users'&&p[1]){state.users[p[1]]=data;scope='social';}
+  else if(d==='presence'&&p[1]){state.presence[p[1]]=data;saveCache();scheduleRender('social');scheduleRender('chats');return;}
+  else if(d==='posts'&&p[1]){state.posts[p[1]]=data;scope='feed';}
+  else if(d==='comments'&&p[1]&&p[2]){(state.comments[p[1]]||(state.comments[p[1]]={}))[p[2]]=data;scope='feed';}
+  else if(d==='reactions'&&p[1]&&p[2]){(state.reactions[p[1]]||(state.reactions[p[1]]={}))[p[2]]=data;scope='feed';}
+  else if(d==='stories'&&p[1]){if(Date.now()-data.createdAt<864e5)state.stories[p[1]]=data;scope='feed';}
   else if(d==='friends'&&currentUser&&p[1]===currentUser.id){
     const prev=state.friends[p[2]];state.friends[p[2]]=data;
     if(data.status==='pending_in'&&(!prev||prev.status!=='pending_in'))showToast(`🤝 ${data.peerName} ti poslal žiadosť!`);
     if(data.status==='accepted'&&(!prev||prev.status!=='accepted'))subscribeDmPairs();
+    scope='social';
   }else if((d==='dm'||d==='inbox')&&data.id){
     const pid=data.pairId;(state.messages[pid]||(state.messages[pid]={}))[data.id]=data;
     if(currentUser&&data.from!==currentUser.id&&!state.openChats.includes(data.from)){state.openChats.push(data.from);showToast(`💬 Nová správa od ${state.users[data.from]?.name||'priateľa'}`);}
-    renderChats();
-  }else if(d==='rtc'&&currentUser&&p[1]===currentUser.id){handleRtcSignal(data);return;}
-  saveCache();renderAll();
+    saveCache();scheduleRender('chats');return;
+  }
+  saveCache();scheduleRender(scope);
 }
 
 function openAuthModal(req=false){
@@ -373,24 +659,24 @@ function toggleReaction(pid,emoji){
   if(!currentUser)return;const m=state.reactions[pid]||(state.reactions[pid]={});
   const next=(m[currentUser.id]?.emoji===emoji)?null:{userId:currentUser.id,emoji};
   if(next)m[currentUser.id]=next;else delete m[currentUser.id];
-  saveCache();pub(`${PFX}/reactions/${pid}/${currentUser.id}`,next,true);renderAll();
+  saveCache();pub(`${PFX}/reactions/${pid}/${currentUser.id}`,next,true);renderPosts();
 }
 function addComment(pid){
   if(!currentUser)return;const inp=document.getElementById(`comment-inp-${pid}`),text=inp.value.trim();if(!text)return;
   const c={id:'c_'+uid(),postId:pid,authorId:currentUser.id,authorName:currentUser.name,text,createdAt:Date.now()};
-  (state.comments[pid]||(state.comments[pid]={}))[c.id]=c;inp.value='';saveCache();pub(`${PFX}/comments/${pid}/${c.id}`,c,true);renderAll();
+  (state.comments[pid]||(state.comments[pid]={}))[c.id]=c;inp.value='';saveCache();pub(`${PFX}/comments/${pid}/${c.id}`,c,true);renderPosts();
 }
-function toggleSavePost(id){const i=state.savedPosts.indexOf(id);i===-1?state.savedPosts.push(id):state.savedPosts.splice(i,1);saveCache();renderAll();}
+function toggleSavePost(id){const i=state.savedPosts.indexOf(id);i===-1?state.savedPosts.push(id):state.savedPosts.splice(i,1);saveCache();renderPosts();}
 function openStoryModal(){storyModal.classList.add('open');}
 function publishStory(){
   if(!currentUser)return;const t=storyTitleInput.value.trim();if(!t)return;
   const s={id:'s_'+uid(),authorId:currentUser.id,authorName:currentUser.name,text:t,bg:storyColorInput.value,createdAt:Date.now()};
-  state.stories[s.id]=s;saveCache();pub(`${PFX}/stories/${s.id}`,s,true);storyTitleInput.value='';closeModal('storyModal');renderAll();
+  state.stories[s.id]=s;saveCache();pub(`${PFX}/stories/${s.id}`,s,true);storyTitleInput.value='';closeModal('storyModal');renderStories();
 }
 function sendFriendRequest(pid){
   if(!currentUser||pid===currentUser.id)return;const peer=state.users[pid];if(!peer)return;
   const a={peerId:pid,peerName:peer.name,status:'pending_out',updatedAt:Date.now()},b={peerId:currentUser.id,peerName:currentUser.name,status:'pending_in',updatedAt:Date.now()};
-  state.friends[pid]=a;saveCache();pub(`${PFX}/friends/${currentUser.id}/${pid}`,a,true);pub(`${PFX}/friends/${pid}/${currentUser.id}`,b,true);renderAll();showToast(`📩 Žiadosť odoslaná`);
+  state.friends[pid]=a;saveCache();pub(`${PFX}/friends/${currentUser.id}/${pid}`,a,true);pub(`${PFX}/friends/${pid}/${currentUser.id}`,b,true);renderAll();showToast('📩 Žiadosť odoslaná');
 }
 function acceptFriend(pid){
   if(!currentUser)return;const peer=state.users[pid]||{name:state.friends[pid]?.peerName||'Tvorca'};
@@ -406,7 +692,7 @@ function sendPrivateMessage(pid){
   pub(`${PFX}/dm/${pairId}/${m.id}`,m,true);pub(`${PFX}/inbox/${pid}/${m.id}`,m,false);renderChats();
 }
 
-// === WebRTC HOVORY (OPRAVENÉ OKAMŽITÉ SPOJENIE + ICE BUNDLING + RESTART) ===
+// === WebRTC HOVORY (OKAMŽITÝ TRICKLE ICE BEZ ČAKANIA + STABILNÉ SPOJENIE) ===
 function playTone(type){
   stopRingtone();
   const beep=()=>{try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type='sine';if(type==='incoming'){o.frequency.setValueAtTime(523,c.currentTime);o.frequency.setValueAtTime(659,c.currentTime+.16);g.gain.setValueAtTime(.08,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.45);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.46);}else{o.frequency.setValueAtTime(425,c.currentTime);g.gain.setValueAtTime(.04,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.75);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.77);}}catch(e){}};
@@ -421,13 +707,11 @@ async function acquireMedia(wantVideo){
   try{const s=await navigator.mediaDevices.getUserMedia({audio:ac,video:false});return{stream:s,hasAudio:true,hasVideo:false};}catch(e){showToast('🎙️ Mikrofón nedostupný, pripájam príjem zvuku/obrazu.');return{stream:null,hasAudio:false,hasVideo:false};}
 }
 
-function waitForIceGather(pc,ms=900){
-  return new Promise(res=>{
-    if(pc.iceGatheringState==='complete')return res();
-    let done=false;const fin=()=>{if(!done){done=true;pc.removeEventListener('icegatheringstatechange',onCh);res();}};
-    const onCh=()=>{if(pc.iceGatheringState==='complete')fin();};
-    pc.addEventListener('icegatheringstatechange',onCh);setTimeout(fin,ms);
-  });
+function attachMediaToPC(pc,stream){
+  const hasAud=stream?.getAudioTracks().length>0,hasVid=stream?.getVideoTracks().length>0;
+  if(stream)stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+  if(!hasAud)try{pc.addTransceiver('audio',{direction:'recvonly'});}catch(e){}
+  if(!hasVid)try{pc.addTransceiver('video',{direction:'recvonly'});}catch(e){}
 }
 
 function createPC(peerId,callId){
@@ -446,16 +730,16 @@ function createPC(peerId,callId){
     }
   };
   const onState=()=>{
-    if(!rtc.pc)return;
+    if(!rtc.pc||rtc.pc!==pc)return;
     const c=pc.connectionState,i=pc.iceConnectionState;
     if(c==='connected'||i==='connected'||i==='completed'){
-      stopRingtone();btnRetryIce.classList.add('hidden');
+      stopRingtone();clearTimeout(rtc.callTimeout);btnRetryIce.classList.add('hidden');
       activeCallStatus.textContent='🔒 Pripojené naživo';startCallTimer();ensureRemoteAudioPlay();
     }else if(c==='disconnected'||i==='disconnected'){
       activeCallStatus.textContent='⚠️ Obnovujem spojenie...';
     }else if(c==='failed'||i==='failed'){
       if(rtc.iceRetries<1){rtc.iceRetries++;activeCallStatus.textContent='🔄 Automatický reštart spojenia...';retryCallIce();}
-      else{activeCallStatus.textContent='❌ Sieť/NAT blokuje priame P2P (skús Obnoviť alebo TURN)';btnRetryIce.classList.remove('hidden');}
+      else{activeCallStatus.textContent='❌ Sieť blokuje P2P (skús Obnoviť alebo TURN)';btnRetryIce.classList.remove('hidden');}
     }
   };
   pc.onconnectionstatechange=onState;pc.oniceconnectionstatechange=onState;
@@ -465,94 +749,102 @@ function createPC(peerId,callId){
 async function startCall(peerId,isVideo=true){
   if(!currentUser||peerId===currentUser.id)return;
   if(!mqttConnected)return showToast('Nie si pripojený ku cloudu!');
-  if(rtc.pc)return showToast('Už prebieha hovor!');
+  if(rtc.pc||rtc.pendingOffer)return showToast('Už prebieha hovor!');
   rtc.peerId=peerId;rtc.callId='call_'+uid();rtc.isCaller=true;rtc.iceRetries=0;
-  const m=await acquireMedia(isVideo);
-  rtc.localStream=m.stream;rtc.isVideo=m.hasVideo;rtc.micMuted=!m.hasAudio;rtc.camOff=!m.hasVideo;
-  rtc.peerMedia={micMuted:false,camOff:!isVideo};
-  openCallUI(peerId,'Volám...');updateLocalUI();playTone('outgoing');
+  openCallUI(peerId,'Pripravujem hovor...');
+  try{
+    const m=await acquireMedia(isVideo);
+    if(!rtc.callId)return;
+    rtc.localStream=m.stream;rtc.isVideo=m.hasVideo;rtc.micMuted=!m.hasAudio;rtc.camOff=!m.hasVideo;
+    rtc.peerMedia={micMuted:false,camOff:!isVideo};
+    activeCallStatus.textContent='Volám...';updateLocalUI();playTone('outgoing');
 
-  rtc.pc=createPC(peerId,rtc.callId);
-  if(rtc.localStream)rtc.localStream.getTracks().forEach(t=>rtc.pc.addTrack(t,rtc.localStream));
-  const offer=await rtc.pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:true});
-  await rtc.pc.setLocalDescription(offer);
-  await waitForIceGather(rtc.pc,900);
+    rtc.pc=createPC(peerId,rtc.callId);
+    attachMediaToPC(rtc.pc,rtc.localStream);
+    const offer=await rtc.pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:true});
+    await rtc.pc.setLocalDescription(offer);
 
-  pub(`${PFX}/rtc/${peerId}/${rtc.callId}`,{type:'call-offer',callId:rtc.callId,from:currentUser.id,fromName:currentUser.name,isVideo,sdp:rtc.pc.localDescription},false,1);
+    pub(`${PFX}/rtc/${peerId}/${rtc.callId}`,{type:'call-offer',callId:rtc.callId,from:currentUser.id,fromName:currentUser.name,isVideo,sdp:rtc.pc.localDescription},false,1);
+    rtc.callTimeout=setTimeout(()=>{if(rtc.pc&&!rtc.timerInterval){showToast('📵 Priateľ neodpovedá.');endActiveCall(true);}},45000);
+  }catch(e){showToast('❌ Nepodarilo sa spustiť hovor.');endActiveCall(true);}
 }
 
 async function acceptIncomingCall(withVideo){
   stopRingtone();closeModal('incomingCallModal');
   const off=rtc.pendingOffer;rtc.pendingOffer=null;if(!off||rtc.endedCalls.has(off.callId))return;
   rtc.peerId=off.from;rtc.callId=off.callId;rtc.isCaller=false;rtc.iceRetries=0;
+  openCallUI(off.from,'⚡ Pripájam obraz a zvuk...');
+  try{
+    const m=await acquireMedia(withVideo);
+    if(!rtc.callId)return;
+    rtc.localStream=m.stream;rtc.isVideo=m.hasVideo;rtc.micMuted=!m.hasAudio;rtc.camOff=!m.hasVideo;
+    rtc.peerMedia={micMuted:false,camOff:!off.isVideo};
+    updateLocalUI();
 
-  const m=await acquireMedia(withVideo);
-  rtc.localStream=m.stream;rtc.isVideo=m.hasVideo;rtc.micMuted=!m.hasAudio;rtc.camOff=!m.hasVideo;
-  rtc.peerMedia={micMuted:false,camOff:!off.isVideo};
-  openCallUI(off.from,'⚡ Pripájam obraz a zvuk...');updateLocalUI();
+    rtc.pc=createPC(off.from,off.callId);
+    await rtc.pc.setRemoteDescription(new RTCSessionDescription(off.sdp));
+    attachMediaToPC(rtc.pc,rtc.localStream);
+    await flushCandidates(off.callId);
 
-  rtc.pc=createPC(off.from,off.callId);
-  await rtc.pc.setRemoteDescription(new RTCSessionDescription(off.sdp));
-  if(rtc.localStream)rtc.localStream.getTracks().forEach(t=>rtc.pc.addTrack(t,rtc.localStream));
-  await flushCandidates(off.callId);
+    const ans=await rtc.pc.createAnswer();
+    await rtc.pc.setLocalDescription(ans);
 
-  const ans=await rtc.pc.createAnswer();
-  await rtc.pc.setLocalDescription(ans);
-  await waitForIceGather(rtc.pc,900);
-
-  pub(`${PFX}/rtc/${off.from}/${off.callId}`,{type:'call-answer',callId:off.callId,from:currentUser.id,isVideo:rtc.isVideo,sdp:rtc.pc.localDescription},false,1);
-  broadcastMediaState();refreshRemoteVideo();
+    pub(`${PFX}/rtc/${off.from}/${off.callId}`,{type:'call-answer',callId:off.callId,from:currentUser.id,isVideo:rtc.isVideo,sdp:rtc.pc.localDescription},false,1);
+    broadcastMediaState();refreshRemoteVideo();
+  }catch(e){showToast('❌ Chyba pri pripájaní hovoru.');endActiveCall(true);}
 }
 
 async function retryCallIce(){
   if(!rtc.pc||!rtc.peerId)return;
   try{
     const offer=await rtc.pc.createOffer({iceRestart:true,offerToReceiveAudio:true,offerToReceiveVideo:true});
-    await rtc.pc.setLocalDescription(offer);await waitForIceGather(rtc.pc,800);
+    await rtc.pc.setLocalDescription(offer);
     pub(`${PFX}/rtc/${rtc.peerId}/${rtc.callId}`,{type:'renegotiate-offer',callId:rtc.callId,from:currentUser.id,sdp:rtc.pc.localDescription},false,1);
   }catch(e){}
 }
 
 async function handleRtcSignal(msg){
-  if(rtc.endedCalls.has(msg.callId))return;
-  if(msg.type==='call-offer'){
-    if(rtc.pc||rtc.pendingOffer){pub(`${PFX}/rtc/${msg.from}/${msg.callId}`,{type:'call-reject',callId:msg.callId,from:currentUser.id},false,1);return;}
-    rtc.pendingOffer=msg;
-    pub(`${PFX}/rtc/${msg.from}/${msg.callId}`,{type:'call-ringing',callId:msg.callId,from:currentUser.id},false,1);
-    callerName.textContent=msg.fromName||'Tvorca';callerAvatar.textContent=getIni(msg.fromName);
-    callerTypeText.textContent=msg.isVideo?'📹 Prichádzajúci videohovor':'📞 Prichádzajúci hlasový hovor';
-    btnAcceptMain.textContent=msg.isVideo?'📹 Prijať Video + Mikrofón':'📞 Prijať Hovor';
-    btnAcceptMain.onclick=()=>acceptIncomingCall(msg.isVideo);
-    incomingCallModal.classList.add('open');playTone('incoming');
-  }else if(msg.type==='call-ringing'&&rtc.callId===msg.callId){
-    activeCallStatus.textContent='🔔 Zvoní u priateľa...';
-  }else if(msg.type==='call-answer'&&rtc.pc&&msg.callId===rtc.callId){
-    stopRingtone();
-    await rtc.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-    await flushCandidates(msg.callId);
-    rtc.peerMedia.camOff=!msg.isVideo;refreshRemoteVideo();broadcastMediaState();
-    activeCallStatus.textContent='⚡ Pripájam obraz a zvuk...';
-  }else if(msg.type==='ice-candidate'&&msg.candidate){
-    if(rtc.pc&&rtc.pc.remoteDescription&&msg.callId===rtc.callId){try{await rtc.pc.addIceCandidate(new RTCIceCandidate(msg.candidate));}catch(e){}}
-    else{(rtc.pendingCandidates[msg.callId]||(rtc.pendingCandidates[msg.callId]=[])).push(msg.candidate);}
-  }else if(msg.type==='media-state'&&msg.callId===rtc.callId){
-    rtc.peerMedia={micMuted:msg.micMuted,camOff:msg.camOff};refreshRemoteVideo();
-  }else if(msg.type==='renegotiate-offer'&&rtc.pc&&msg.callId===rtc.callId){
-    await rtc.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-    const ans=await rtc.pc.createAnswer();await rtc.pc.setLocalDescription(ans);await waitForIceGather(rtc.pc,700);
-    pub(`${PFX}/rtc/${msg.from}/${msg.callId}`,{type:'renegotiate-answer',callId:msg.callId,from:currentUser.id,sdp:rtc.pc.localDescription},false,1);
-  }else if(msg.type==='renegotiate-answer'&&rtc.pc&&msg.callId===rtc.callId){
-    await rtc.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-  }else if(msg.type==='call-reject'&&msg.callId===rtc.callId){
-    showToast('📵 Hovor odmietnutý.');endActiveCall(false);
-  }else if(msg.type==='call-end'){
-    if(rtc.pendingOffer?.callId===msg.callId){stopRingtone();rtc.pendingOffer=null;closeModal('incomingCallModal');}
-    if(rtc.callId===msg.callId){showToast('📞 Hovor ukončený.');endActiveCall(false);}
-  }
+  if(!msg||!msg.callId||rtc.endedCalls.has(msg.callId))return;
+  try{
+    if(msg.type==='call-offer'){
+      if(rtc.pc||rtc.pendingOffer||rtc.callId){pub(`${PFX}/rtc/${msg.from}/${msg.callId}`,{type:'call-reject',callId:msg.callId,from:currentUser.id},false,1);return;}
+      rtc.pendingOffer=msg;
+      pub(`${PFX}/rtc/${msg.from}/${msg.callId}`,{type:'call-ringing',callId:msg.callId,from:currentUser.id},false,1);
+      callerName.textContent=msg.fromName||'Tvorca';callerAvatar.textContent=getIni(msg.fromName);
+      callerTypeText.textContent=msg.isVideo?'📹 Prichádzajúci videohovor':'📞 Prichádzajúci hlasový hovor';
+      btnAcceptMain.textContent=msg.isVideo?'📹 Prijať Video + Mikrofón':'📞 Prijať Hovor';
+      btnAcceptMain.onclick=()=>acceptIncomingCall(msg.isVideo);
+      incomingCallModal.classList.add('open');playTone('incoming');
+    }else if(msg.type==='call-ringing'&&rtc.callId===msg.callId){
+      activeCallStatus.textContent='🔔 Zvoní u priateľa...';
+    }else if(msg.type==='call-answer'&&rtc.pc&&msg.callId===rtc.callId){
+      stopRingtone();clearTimeout(rtc.callTimeout);
+      await rtc.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+      await flushCandidates(msg.callId);
+      rtc.peerMedia.camOff=!msg.isVideo;refreshRemoteVideo();broadcastMediaState();
+      activeCallStatus.textContent='⚡ Pripájam obraz a zvuk...';
+    }else if(msg.type==='ice-candidate'&&msg.candidate){
+      if(rtc.pc&&rtc.pc.remoteDescription&&msg.callId===rtc.callId){await rtc.pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(()=>{});}
+      else{(rtc.pendingCandidates[msg.callId]||(rtc.pendingCandidates[msg.callId]=[])).push(msg.candidate);}
+    }else if(msg.type==='media-state'&&msg.callId===rtc.callId){
+      rtc.peerMedia={micMuted:msg.micMuted,camOff:msg.camOff};refreshRemoteVideo();
+    }else if(msg.type==='renegotiate-offer'&&rtc.pc&&msg.callId===rtc.callId){
+      await rtc.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+      const ans=await rtc.pc.createAnswer();await rtc.pc.setLocalDescription(ans);
+      pub(`${PFX}/rtc/${msg.from}/${msg.callId}`,{type:'renegotiate-answer',callId:msg.callId,from:currentUser.id,sdp:rtc.pc.localDescription},false,1);
+    }else if(msg.type==='renegotiate-answer'&&rtc.pc&&msg.callId===rtc.callId){
+      await rtc.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+    }else if(msg.type==='call-reject'&&rtc.callId===msg.callId){
+      showToast('📵 Hovor odmietnutý.');endActiveCall(false);
+    }else if(msg.type==='call-end'){
+      if(rtc.pendingOffer?.callId===msg.callId){stopRingtone();rtc.pendingOffer=null;closeModal('incomingCallModal');}
+      if(rtc.callId===msg.callId){showToast('📞 Hovor ukončený.');endActiveCall(false);}
+    }
+  }catch(e){}
 }
 
 async function flushCandidates(cid){for(const c of(rtc.pendingCandidates[cid]||[]))try{await rtc.pc.addIceCandidate(new RTCIceCandidate(c));}catch(e){}delete rtc.pendingCandidates[cid];}
-function rejectIncomingCall(){stopRingtone();closeModal('incomingCallModal');if(rtc.pendingOffer){rtc.endedCalls.add(rtc.pendingOffer.callId);pub(`${PFX}/rtc/${rtc.pendingOffer.from}/${rtc.pendingOffer.callId}`,{type:'call-reject',callId:rtc.pendingOffer.callId,from:currentUser.id},false,1);rtc.pendingOffer=null;}}
+function rejectIncomingCall(){stopRingtone();closeModal('incomingCallModal');if(rtc.pendingOffer){rtc.endedCalls.add(rtc.pendingOffer.callId);delete rtc.pendingCandidates[rtc.pendingOffer.callId];pub(`${PFX}/rtc/${rtc.pendingOffer.from}/${rtc.pendingOffer.callId}`,{type:'call-reject',callId:rtc.pendingOffer.callId,from:currentUser.id},false,1);rtc.pendingOffer=null;}}
 function ensureRemoteAudioPlay(){if(remoteVideo.srcObject&&remoteVideo.paused)remoteVideo.play().catch(()=>{});}
 function refreshRemoteVideo(){
   const live=rtc.remoteStream?.getVideoTracks().some(t=>t.readyState==='live');
@@ -582,7 +874,7 @@ async function toggleMic(){
 async function toggleCam(){
   if(!rtc.pc)return;const vt=rtc.localStream?.getVideoTracks()||[];
   if(!vt.length){
-    try{const cs=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'}});const ct=cs.getVideoTracks()[0];if(!rtc.localStream)rtc.localStream=new MediaStream();rtc.localStream.addTrack(ct);const tr=rtc.pc.getTransceivers().find(x=>x.receiver.track.kind==='video');if(tr){tr.direction='sendrecv';await tr.sender.replaceTrack(ct);}else rtc.pc.addTrack(ct,rtc.localStream);const off=await rtc.pc.createOffer();await rtc.pc.setLocalDescription(off);await waitForIceGather(rtc.pc,700);pub(`${PFX}/rtc/${rtc.peerId}/${rtc.callId}`,{type:'renegotiate-offer',callId:rtc.callId,from:currentUser.id,sdp:rtc.pc.localDescription},false,1);rtc.camOff=false;}catch(e){return showToast('📷 Kameru sa nepodarilo zapnúť.');}
+    try{const cs=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'}});const ct=cs.getVideoTracks()[0];if(!rtc.localStream)rtc.localStream=new MediaStream();rtc.localStream.addTrack(ct);const tr=rtc.pc.getTransceivers().find(x=>x.receiver.track.kind==='video');if(tr){tr.direction='sendrecv';await tr.sender.replaceTrack(ct);}else rtc.pc.addTrack(ct,rtc.localStream);const off=await rtc.pc.createOffer();await rtc.pc.setLocalDescription(off);pub(`${PFX}/rtc/${rtc.peerId}/${rtc.callId}`,{type:'renegotiate-offer',callId:rtc.callId,from:currentUser.id,sdp:rtc.pc.localDescription},false,1);rtc.camOff=false;}catch(e){return showToast('📷 Kameru sa nepodarilo zapnúť.');}
   }else{rtc.camOff=!rtc.camOff;vt.forEach(t=>t.enabled=!rtc.camOff);}
   updateLocalUI();broadcastMediaState();
 }
@@ -593,13 +885,14 @@ async function toggleScreenShare(){
 async function stopScreenShare(){
   if(rtc.screenStream){rtc.screenStream.getTracks().forEach(t=>t.stop());rtc.screenStream=null;}
   const ct=rtc.localStream?.getVideoTracks()[0],tr=rtc.pc?.getTransceivers().find(x=>x.receiver.track.kind==='video');
-  if(tr)await tr.sender.replaceTrack(ct||null);btnScreenShare.classList.remove('active-share');updateLocalUI();
+  if(tr)await tr.sender.replaceTrack(ct||null).catch(()=>{});btnScreenShare.classList.remove('active-share');updateLocalUI();
 }
 function endActiveCall(notify){
-  stopRingtone();if(rtc.callId)rtc.endedCalls.add(rtc.callId);
+  stopRingtone();clearTimeout(rtc.callTimeout);
+  if(rtc.callId){rtc.endedCalls.add(rtc.callId);delete rtc.pendingCandidates[rtc.callId];}
   if(notify&&rtc.peerId&&rtc.callId)pub(`${PFX}/rtc/${rtc.peerId}/${rtc.callId}`,{type:'call-end',callId:rtc.callId,from:currentUser.id},false,1);
-  if(rtc.screenStream)rtc.screenStream.getTracks().forEach(t=>t.stop());if(rtc.localStream)rtc.localStream.getTracks().forEach(t=>t.stop());if(rtc.pc)rtc.pc.close();clearInterval(rtc.timerInterval);
-  Object.assign(rtc,{pc:null,localStream:null,remoteStream:null,screenStream:null,peerId:null,callId:null,timerInterval:null,micMuted:false,camOff:false});
+  if(rtc.screenStream)rtc.screenStream.getTracks().forEach(t=>t.stop());if(rtc.localStream)rtc.localStream.getTracks().forEach(t=>t.stop());if(rtc.pc)try{rtc.pc.close();}catch(e){}clearInterval(rtc.timerInterval);
+  Object.assign(rtc,{pc:null,localStream:null,remoteStream:null,screenStream:null,peerId:null,callId:null,timerInterval:null,callTimeout:null,micMuted:false,camOff:false});
   remoteVideo.srcObject=null;localVideo.srcObject=null;btnMuteMic.classList.remove('off');btnToggleCam.classList.remove('off');btnScreenShare.classList.remove('active-share');callOverlay.classList.remove('active');
 }
 
@@ -610,28 +903,29 @@ function renderAll(){renderProfile();renderStories();renderPosts();renderCreator
 function renderProfile(){
   if(!currentUser)return;const ini=getIni(currentUser.name);navAvatar.textContent=ini;composerAvatar.textContent=ini;
   const mp=Object.values(state.posts).filter(p=>p.authorId===currentUser.id).length,mf=Object.values(state.friends).filter(f=>f.status==='accepted').length;
-  leftProfileCard.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><div class="avatar">${esc(ini)}</div><div style="min-width:0"><div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(currentUser.name)}</div><div style="font-size:.76rem;color:var(--mt)">${esc(currentUser.handle)} • ${esc(currentUser.niche)}</div></div></div><div style="font-size:.8rem;color:var(--mt)">${esc(currentUser.bio)}</div><div class="profile-stats"><div><b>${fmtSubs(currentUser.subs)}</b><div style="font-size:.7rem;color:var(--mt)">Odberateľov</div></div><div><b>${mp}</b><div style="font-size:.7rem;color:var(--mt)">Príspevkov</div></div><div><b>${mf}</b><div style="font-size:.7rem;color:var(--mt)">Priateľov</div></div></div>`;
+  leftProfileCard.innerHTML=`<div style="display:flex;align-items:center;gap:11px;position:relative;z-index:1;margin-top:8px"><div class="avatar">${esc(ini)}</div><div style="min-width:0"><div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(currentUser.name)}</div><div style="font-size:.76rem;color:var(--mt)">${esc(currentUser.handle)} • ${esc(currentUser.niche)}</div></div></div><div style="font-size:.82rem;color:var(--mt);line-height:1.45">${esc(currentUser.bio)}</div><div class="profile-stats"><div><b>${fmtSubs(currentUser.subs)}</b><div style="font-size:.7rem;color:var(--mt)">Odberateľov</div></div><div><b>${mp}</b><div style="font-size:.7rem;color:var(--mt)">Príspevkov</div></div><div><b>${mf}</b><div style="font-size:.7rem;color:var(--mt)">Priateľov</div></div></div>`;
 }
 function renderStories(){
-  const s=Object.values(state.stories).sort((a,b)=>b.createdAt-a.createdAt);
-  storiesBar.innerHTML=`<div class="story-card story-add" onclick="openStoryModal()"><div class="story-add-btn">+</div><div style="font-size:.75rem;font-weight:700">Pridať Story</div></div>`+s.map(x=>`<div class="story-card"><div class="story-bg" style="background:${esc(x.bg)}"></div><div class="story-content"><div>${esc(x.text)}</div><div style="opacity:.85;margin-top:3px">${esc(x.authorName)}</div></div></div>`).join('');
+  const s=Object.values(state.stories).filter(x=>Date.now()-x.createdAt<864e5).sort((a,b)=>b.createdAt-a.createdAt);
+  storiesBar.innerHTML=`<div class="story-card story-add" onclick="openStoryModal()"><div class="story-add-btn">+</div><div style="font-size:.75rem;font-weight:700">Pridať Story</div></div>`+s.map(x=>`<div class="story-card"><div class="story-bg" style="background:${esc(x.bg)}"></div><div class="story-content"><div>${esc(x.text)}</div><div style="opacity:.85;margin-top:4px">${esc(x.authorName)}</div></div></div>`).join('');
 }
 function buildPost(p){
   const au=state.users[p.authorId]||{name:p.authorName,handle:p.authorHandle,niche:p.authorNiche},rx=Object.values(state.reactions[p.id]||{}),my=currentUser?state.reactions[p.id]?.[currentUser.id]:null;
   const cm=Object.values(state.comments[p.id]||{}).sort((a,b)=>a.createdAt-b.createdAt),sv=state.savedPosts.includes(p.id),mine=currentUser&&p.authorId===currentUser.id;
-  return`<article class="card post-card"><div class="post-header"><div class="post-user"><div class="avatar">${esc(getIni(au.name))}</div><div><div style="font-weight:700;display:flex;gap:5px;flex-wrap:wrap"><span>${esc(au.name)}</span><span class="yt-badge">${esc(p.tag)}</span><span class="niche-badge">${esc(au.niche||'YT')}</span></div><div style="font-size:.75rem;color:var(--mt)">${esc(au.handle)} • ${fmtTime(p.createdAt)}</div></div></div><div style="display:flex;gap:4px"><button class="btn btn-sm btn-secondary" onclick="toggleSavePost('${p.id}')">${sv?'🔖':'📑'}</button>${mine?`<button class="btn btn-sm btn-secondary" onclick="deletePost('${p.id}')">🗑️</button>`:''}</div></div>${p.text?`<div style="line-height:1.5;white-space:pre-wrap">${esc(p.text)}</div>`:''}${p.ytId?`<div class="post-media"><div class="yt-embed"><iframe src="https://www.youtube.com/embed/${esc(p.ytId)}" allowfullscreen loading="lazy"></iframe></div></div>`:''}${p.image?`<div class="post-media"><img src="${esc(p.image)}" loading="lazy"></div>`:''}<div class="post-stats"><span>${[...new Set(rx.map(r=>r.emoji))].join(' ')} ${rx.length} reakcií</span><span>${cm.length} komentárov</span></div><div class="post-actions"><div class="reaction-wrapper"><div class="reaction-tray">${['👍','🔥','❤️','🚀'].map(e=>`<button class="react-emoji" onclick="toggleReaction('${p.id}','${e}')">${e}</button>`).join('')}</div><button class="post-act-btn ${my?'reacted':''}" style="width:100%" onclick="toggleReaction('${p.id}','👍')">${my?my.emoji+' Páči sa':'👍 Páči sa'}</button></div><button class="post-act-btn" onclick="document.getElementById('comment-inp-${p.id}').focus()">💬 Komentár</button><button class="post-act-btn" onclick="openChat('${p.authorId}')">✉️ Správa</button></div><div class="comments-box">${cm.map(c=>`<div class="comment-item"><div class="avatar avatar-sm">${esc(getIni(c.authorName))}</div><div class="comment-bubble"><b>${esc(c.authorName)}</b><div>${esc(c.text)}</div></div></div>`).join('')}<div class="comment-form"><input id="comment-inp-${p.id}" class="input-sm" placeholder="Napíš komentár..." onkeydown="if(event.key==='Enter')addComment('${p.id}')"><button class="btn btn-sm btn-primary" onclick="addComment('${p.id}')">➤</button></div></div></article>`;
+  return`<article class="card post-card"><div class="post-header"><div class="post-user"><div class="avatar">${esc(getIni(au.name))}</div><div><div style="font-weight:700;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span>${esc(au.name)}</span><span class="yt-badge">${esc(p.tag)}</span><span class="niche-badge">${esc(au.niche||'YT')}</span></div><div style="font-size:.75rem;color:var(--mt);margin-top:2px">${esc(au.handle)} • ${fmtTime(p.createdAt)}</div></div></div><div style="display:flex;gap:5px"><button class="btn btn-sm btn-secondary" onclick="toggleSavePost('${p.id}')">${sv?'🔖':'📑'}</button>${mine?`<button class="btn btn-sm btn-secondary" onclick="deletePost('${p.id}')">🗑️</button>`:''}</div></div>${p.text?`<div style="line-height:1.55;white-space:pre-wrap">${esc(p.text)}</div>`:''}${p.ytId?`<div class="post-media"><div class="yt-embed"><iframe src="https://www.youtube.com/embed/${esc(p.ytId)}" allowfullscreen loading="lazy"></iframe></div></div>`:''}${p.image?`<div class="post-media"><img src="${esc(p.image)}" loading="lazy"></div>`:''}<div class="post-stats"><span>${[...new Set(rx.map(r=>r.emoji))].join(' ')} ${rx.length} reakcií</span><span>${cm.length} komentárov</span></div><div class="post-actions"><div class="reaction-wrapper"><div class="reaction-tray">${['👍','🔥','❤️','🚀'].map(e=>`<button class="react-emoji" onclick="toggleReaction('${p.id}','${e}')">${e}</button>`).join('')}</div><button class="post-act-btn ${my?'reacted':''}" style="width:100%" onclick="toggleReaction('${p.id}','👍')">${my?my.emoji+' Páči sa':'👍 Páči sa'}</button></div><button class="post-act-btn" onclick="document.getElementById('comment-inp-${p.id}').focus()">💬 Komentár</button><button class="post-act-btn" onclick="openChat('${p.authorId}')">✉️ Správa</button></div><div class="comments-box">${cm.map(c=>`<div class="comment-item"><div class="avatar avatar-sm">${esc(getIni(c.authorName))}</div><div class="comment-bubble"><b>${esc(c.authorName)}</b><div>${esc(c.text)}</div></div></div>`).join('')}<div class="comment-form"><input id="comment-inp-${p.id}" class="input-sm" placeholder="Napíš komentár..." onkeydown="if(event.key==='Enter')addComment('${p.id}')"><button class="btn btn-sm btn-primary" onclick="addComment('${p.id}')">➤</button></div></div></article>`;
 }
 function renderPosts(){
   const q=globalSearch.value.trim().toLowerCase(),all=Object.values(state.posts).sort((a,b)=>b.createdAt-a.createdAt),flt=q?all.filter(p=>(p.text+p.authorName+p.tag).toLowerCase().includes(q)):all;
   const emp='<div class="card" style="text-align:center;color:var(--mt)">Zatiaľ žiadne príspevky.</div>';
-  feedPosts.innerHTML=flt.length?flt.map(buildPost).join(''):emp;
-  const v=flt.filter(p=>p.ytId);videosFeed.innerHTML=v.length?v.map(buildPost).join(''):emp;
-  const s=flt.filter(p=>state.savedPosts.includes(p.id));savedFeed.innerHTML=s.length?s.map(buildPost).join(''):emp;
+  if(currentView==='feed')feedPosts.innerHTML=flt.length?flt.map(buildPost).join(''):emp;
+  else if(currentView==='videos'){const v=flt.filter(p=>p.ytId);videosFeed.innerHTML=v.length?v.map(buildPost).join(''):emp;}
+  else if(currentView==='saved'){const s=flt.filter(p=>state.savedPosts.includes(p.id));savedFeed.innerHTML=s.length?s.map(buildPost).join(''):emp;}
 }
 function renderCreators(){
   const pend=Object.values(state.friends).filter(f=>f.status==='pending_in');
   friendReqBadge.textContent=pend.length;friendReqBadge.classList.toggle('hidden',!pend.length);pendingRequestsCard.classList.toggle('hidden',!pend.length);
-  pendingRequestsList.innerHTML=pend.map(f=>`<div style="display:flex;justify-content:space-between;align-items:center;background:var(--s2);padding:8px 12px;border-radius:10px"><b>${esc(f.peerName)}</b><button class="btn btn-sm btn-green" onclick="acceptFriend('${f.peerId}')">✓ Potvrdiť</button></div>`).join('');
+  pendingRequestsList.innerHTML=pend.map(f=>`<div style="display:flex;justify-content:space-between;align-items:center;background:var(--s2);padding:9px 13px;border-radius:12px"><b>${esc(f.peerName)}</b><button class="btn btn-sm btn-green" onclick="acceptFriend('${f.peerId}')">✓ Potvrdiť</button></div>`).join('');
+  if(currentView!=='friends')return;
   const ni=nicheFilter.value,q=globalSearch.value.trim().toLowerCase(),cr=Object.values(state.users).filter(u=>(!currentUser||u.id!==currentUser.id)&&(ni==='all'||u.niche===ni)&&(!q||(u.name+u.handle).toLowerCase().includes(q)));
   creatorsGrid.innerHTML=cr.length?cr.map(u=>{
     const on=state.presence[u.id]?.online,fr=state.friends[u.id];
@@ -639,7 +933,7 @@ function renderCreators(){
     if(fr?.status==='accepted')b=`<div style="display:flex;gap:5px"><button class="btn btn-sm btn-secondary" onclick="openChat('${u.id}')">💬</button><button class="btn btn-sm btn-green" onclick="startCall('${u.id}',true)">📹 Video</button><button class="btn btn-sm btn-blue" onclick="startCall('${u.id}',false)">📞</button></div>`;
     else if(fr?.status==='pending_out')b=`<button class="btn btn-sm btn-secondary" disabled>Odoslané</button>`;
     else if(fr?.status==='pending_in')b=`<button class="btn btn-sm btn-green" onclick="acceptFriend('${u.id}')">✓ Potvrdiť</button>`;
-    return`<div class="card creator-card"><div class="avatar avatar-lg">${esc(getIni(u.name))}<span class="status-ring ${on?'online':''}"></span></div><div><b>${esc(u.name)}</b><div style="font-size:.75rem;color:var(--mt)">${esc(u.handle)} • ${esc(u.niche)}</div><div style="font-size:.74rem;color:var(--ac);font-weight:700">${fmtSubs(u.subs)} odb.</div></div>${b}${fr?.status!=='accepted'?`<button class="btn btn-sm btn-secondary" onclick="startCall('${u.id}',true)">📹 Zavolať</button>`:''}</div>`;
+    return`<div class="card creator-card"><div class="avatar avatar-lg">${esc(getIni(u.name))}<span class="status-ring ${on?'online':''}"></span></div><div><b>${esc(u.name)}</b><div style="font-size:.75rem;color:var(--mt);margin-top:2px">${esc(u.handle)} • ${esc(u.niche)}</div><div style="font-size:.75rem;color:var(--ac);font-weight:800;margin-top:3px">${fmtSubs(u.subs)} odb.</div></div>${b}${fr?.status!=='accepted'?`<button class="btn btn-sm btn-secondary" onclick="startCall('${u.id}',true)">📹 Zavolať</button>`:''}</div>`;
   }).join(''):'<div style="grid-column:1/-1;text-align:center;color:var(--mt)">Žiadni ďalší tvorcovia v cloude.</div>';
 }
 function renderSidebars(){
